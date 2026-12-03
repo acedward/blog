@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UmbraDB Indexer - Private Information Retrieval</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<style>
+  /* Midnight design system, light theme: black on white with blue as the only accent, Outfit.
+     Layout: running text in a centred column of 46rem; figures and the server/client pairs are wider, 960px, around it. */
+  :root {
+    color-scheme: light;
+    /* Brand */
+    --midnight-black: #0A0A0A; --white: #FFFFFF; --blue: #0000FE; --blue-bright: #4747FF; --blue-deep: #0000C4;
+    --gray-700: #2E2E2E; --gray-50: #F4F4F4;
+    /* Surfaces, text, borders */
+    --surface-page: var(--white); --surface-raised: var(--gray-50); --surface-card: var(--white);
+    --text-primary: var(--midnight-black); --text-secondary: rgba(10,10,10,0.72); --text-muted: rgba(10,10,10,0.56); --text-link: var(--blue);
+    --link-hover: var(--blue-deep);
+    --border-subtle: rgba(10,10,10,0.12); --border-strong: rgba(10,10,10,0.28);
+    --code-bg: rgba(10,10,10,0.06); --hover-tint: rgba(10,10,10,0.05);
+    --btn-bg: var(--midnight-black); --btn-fg: var(--white); --btn-hover: var(--gray-700);
+    /* Type */
+    --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --text-display: clamp(38px, 5.5vw, 64px); --text-h2: clamp(27px, 3.4vw, 36px); --text-h3: 22px;
+    --text-lead: 20px; --text-body: 17px; --text-small: 15px; --text-caption: 13px; --text-overline: 12px;
+    --tracking-overline: 0.14em;
+    /* Shape and motion */
+    --radius-xs: 6px; --radius-sm: 10px; --radius-md: 16px; --radius-lg: 24px; --radius-pill: 999px;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    /* Figures: the same meanings everywhere. Blue client, orange server, yellow public data, purple PIR, green hit. */
+    --f-ink: #0A0A0A; --f-mute: #6A6A6A; --f-edge: rgba(10,10,10,0.30);
+    --f-line: #C4C4C4; --f-line-strong: #7A7A7A; --f-faint: #E4E4E4;
+    --f-ground: #FFFFFF; --f-dim: #EDEDED; --f-on: #F5F5FF; --f-neutral: #EBEBEB; --f-shade: rgba(0,0,0,0.16);
+    --f-client: #ECECFF; --f-client-s: #0000FE;
+    --f-server: #FFF0E0; --f-server-s: #C2620E; --f-server-hi: #FFD09A; --f-server-line: #E8BE96;
+    --f-pub: #FFF6BF; --f-pub-s: #8F7100;
+    --f-pir: #F1E8FF; --f-pir-s: #7A3FD0;
+    --f-hit: #8FDCA4; --f-hit-s: #12703A; --f-hit-soft: #DDF4E3;
+    --f-warn: #FFE3E3; --f-warn-s: #C8323A;
+    --f-file: #F2F2F2; --f-file-s: #C6C6C6; --f-table: #EEEEFC; --f-table-s: #9090E4;
+  }
+
+  body {
+    font-family: var(--font-sans); font-size: var(--text-body); line-height: 1.55; font-weight: 400;
+    color: var(--text-secondary); background: var(--surface-page); -webkit-font-smoothing: antialiased;
+    max-width: 960px; margin: 0 auto; padding-block: 72px 112px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  ::selection { background: var(--blue); color: var(--white); }
+  :focus-visible { outline: 2px solid var(--blue-bright); outline-offset: 2px; border-radius: 2px; }
+
+  /* Headings */
+  h1, h2, h3 { color: var(--text-primary); font-weight: 500; text-wrap: balance; margin: 0; }
+  h1 { font-size: var(--text-display); line-height: 1.05; letter-spacing: -0.02em; }
+  h1 + p { font-size: var(--text-lead); margin: 24px 0 0; }
+  h2 {
+    font-size: var(--text-h2); line-height: 1.15; letter-spacing: -0.01em;
+    display: flex; align-items: baseline; gap: 18px;
+    margin-top: 88px; padding-top: 36px; border-top: 1px solid var(--border-subtle);
+  }
+  h2 .num { flex: none; font-size: var(--text-small); letter-spacing: 0; color: var(--text-link); font-variant-numeric: tabular-nums; }
+  h3 { font-size: var(--text-h3); line-height: 1.2; letter-spacing: -0.01em; margin-top: 44px; }
+
+  /* Running text */
+  p, ul, ol { margin: 16px 0; }
+  body > :is(h1, h2, h3, p, ul, ol, nav, details) { max-width: 46rem; margin-inline: auto; }
+  ul, ol { padding-left: 1.25rem; }
+  li { margin: 6px 0; }
+  li::marker { color: var(--text-muted); }
+  li > ul, li > ol { margin: 6px 0; }
+  b, strong { color: var(--text-primary); font-weight: 500; }
+  a { color: var(--text-link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+      text-decoration-color: color-mix(in srgb, var(--text-link) 45%, transparent); transition: color 150ms ease; }
+  a:hover { color: var(--link-hover); text-decoration-color: currentColor; }
+  .note { font-size: var(--text-small); }
+  code, pre { font-family: var(--font-mono); }
+  code { font-size: 0.84em; color: var(--text-primary); background: var(--code-bg); border-radius: var(--radius-xs); padding: 0.12em 0.36em; overflow-wrap: anywhere; }
+  pre { font-size: var(--text-caption); line-height: 1.6; color: var(--text-secondary); background: var(--surface-card);
+        border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 14px 16px; margin: 12px 0; overflow: auto; }
+  pre code { background: none; padding: 0; }
+
+  /* Contents */
+  nav { margin-top: 48px; padding: 24px 0 12px; border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); }
+  nav::before { content: attr(aria-label); display: block; font-size: var(--text-overline); text-transform: uppercase;
+                letter-spacing: var(--tracking-overline); color: var(--text-muted); margin-bottom: 8px; }
+  nav ol { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 48px; counter-reset: sec; font-size: var(--text-small); }
+  nav li { counter-increment: sec; margin: 0; padding: 7px 0; break-inside: avoid; display: flex; gap: 14px; align-items: baseline; }
+  nav li::before { content: counter(sec, decimal-leading-zero); flex: none; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  nav a { color: var(--text-secondary); text-decoration: none; }
+  nav a:hover { color: var(--text-primary); }
+
+  /* Server and client, side by side */
+  .sc { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 28px 0; }
+  .sc > div { min-width: 0; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+              padding: 24px 26px 10px; }
+  .sc > div > b { display: flex; align-items: center; gap: 10px; font-size: var(--text-overline); font-weight: 500;
+                  text-transform: uppercase; letter-spacing: var(--tracking-overline); color: var(--text-secondary); }
+  .sc > div > b::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--f-mute); }
+  .sc > .server > b::before { background: var(--f-server-s); }
+  .sc > .client > b::before { background: var(--f-client-s); }
+  .sc ul { margin: 12px 0 20px; padding-left: 1.1rem; }
+
+  /* Figures: a header with the number, the title and the play control; a grey stage; the caption below */
+  figure { margin: 36px 0; min-width: 0; background: var(--surface-card); border: 1px solid var(--border-subtle);
+           border-radius: var(--radius-lg); overflow: hidden; }
+  .fig-head { display: flex; align-items: center; gap: 14px; min-height: 40px; padding: 16px 20px 16px 26px; border-bottom: 1px solid var(--border-subtle); }
+  .fig-no { flex: none; font-size: var(--text-overline); text-transform: uppercase; letter-spacing: var(--tracking-overline); color: var(--text-muted); }
+  .fig-title { flex: 1; min-width: 0; font-size: var(--text-body); font-weight: 500; line-height: 1.25; color: var(--text-primary); }
+  .fig-ctl { flex: none; display: flex; align-items: center; gap: 14px; }
+  .fig-bar { width: 104px; height: 2px; border-radius: 1px; background: var(--border-subtle); overflow: hidden; }
+  .fig-bar i { display: block; width: 100%; height: 100%; background: var(--text-primary); transform-origin: left center; }
+  .fig-stage { background: var(--surface-raised); padding: 26px; }
+  .fig-stage > div[id]:not(.controls):not(.say) { overflow-x: auto; }
+  figure svg { min-width: 720px; font-family: var(--font-sans); }
+  figcaption { font-size: var(--text-small); color: var(--text-muted); padding: 16px 26px 18px; }
+  .controls { margin: 18px 0 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: var(--text-small); color: var(--text-secondary); }
+  .controls:empty { display: none; }
+  .controls label { display: inline-flex; align-items: center; gap: 8px; }
+  .say, .fig-stage > pre { font-size: var(--text-small); min-height: 3.1em; color: var(--text-secondary); background: var(--surface-card);
+         border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px 16px; margin: 18px 0 0; }
+  .fig-stage > pre { font-size: var(--text-caption); min-height: 11.2em; } /* seven lines, so the figure keeps its height as the log changes */
+
+  /* Controls */
+  button { font-family: var(--font-sans); font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer;
+           display: inline-flex; align-items: center; justify-content: center; padding: 9px 18px; border-radius: var(--radius-pill);
+           color: var(--text-primary); background: var(--surface-card); border: 1px solid var(--border-strong);
+           transition: background 150ms var(--ease-out), color 150ms var(--ease-out), transform 150ms var(--ease-out); }
+  button:hover { background: var(--hover-tint); }
+  button:active { transform: scale(0.98); }
+  .fig-play { flex: none; width: 40px; height: 40px; padding: 0; border-radius: 50%; }
+  select { font-family: var(--font-sans); font-size: var(--text-small); color: var(--text-primary); background: var(--surface-card);
+           border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 8px 12px; cursor: pointer; }
+  select:focus-visible { outline: none; border-color: var(--blue-bright); box-shadow: 0 0 0 3px rgba(71,71,255,0.25); }
+  input[type="range"] { accent-color: var(--blue-bright); }
+
+  /* Tables */
+  table { display: block; width: max-content; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 20px 0;
+          font-size: var(--text-small); font-variant-numeric: tabular-nums; }
+  /* A table starts at the text column's left edge and may run to the page's right edge. */
+  body > table { --inset: max(0px, calc((100% - 46rem) / 2)); margin-left: var(--inset); max-width: calc(100% - var(--inset)); }
+  th, td { text-align: left; vertical-align: top; padding: 10px 20px 10px 0; border-bottom: 1px solid var(--border-subtle); }
+  th { font-weight: 500; color: var(--text-primary); }
+  tr:first-child > th { font-size: var(--text-caption); color: var(--text-secondary); border-bottom-color: var(--border-strong); }
+  th:last-child, td:last-child { padding-right: 0; }
+
+  /* Folded parts: a row that opens, with a plus that turns */
+  details { margin: 0; border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); }
+  details + details { border-top: 0; }
+  :not(details) + details { margin-top: 28px; }
+  summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 18px; padding: 16px 0;
+            font-size: var(--text-body); font-weight: 500; color: var(--text-secondary); transition: color 150ms ease; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; flex: none; margin-left: auto; font-weight: 400; font-size: 22px; line-height: 1; color: var(--text-muted);
+                   transition: transform 300ms var(--ease-out); }
+  summary:hover, details[open] > summary { color: var(--text-primary); }
+  details[open] > summary::after { transform: rotate(45deg); }
+  details > :last-child { margin-bottom: 24px; }
+
+  @media (max-width: 640px) {
+    body { padding-block: 40px 72px; }
+    .sc { grid-template-columns: 1fr; }
+    nav ol { columns: 1; }
+    h2 { margin-top: 64px; padding-top: 28px; gap: 12px; }
+    .fig-head { padding: 12px 12px 12px 16px; }
+    .fig-bar { display: none; }
+    .fig-stage { padding: 14px; }
+    figcaption { padding: 12px 16px 14px; }
+    .sc > div { padding: 18px 18px 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<h1>UmbraDB Indexer - Private Information Retrieval</h1>
+<p>How a Midnight wallet syncs its shielded tokens and its Dust from an UmbraDB server without the server learning
+which coins are its own.</p>
+<nav aria-label="Contents">
+<ol>
+  <li><a href="#s1">Overview</a></li>
+  <li><a href="#s2">Wins and costs</a></li>
+  <li><a href="#s3">The two parts: IPIR and file hints</a></li>
+  <li><a href="#s4">How ReinsPIRe works</a></li>
+  <li><a href="#s5">PIR-Tables that follow the chain</a></li>
+  <li><a href="#s6">File hints</a></li>
+  <li><a href="#s7">What a sync needs</a></li>
+  <li><a href="#s8">Shielded sync</a></li>
+  <li><a href="#s9">The Merkle path</a></li>
+  <li><a href="#s10">Dust sync</a></li>
+  <li><a href="#s11">Putting it all together</a></li>
+  <li><a href="#s12">UmbraDB: How the code is organized</a></li>
+  <li><a href="#s13">Running a server</a></li>
+  <li><a href="#s14">Building a client</a></li>
+  <li><a href="#s15">The security model and what is still open</a></li>
+</ol>
+</nav>
+
+<!-- ============================================================ 1 -->
+<h2 id="s1"><span class="num">01</span> Overview</h2>
+
+<h3>What UmbraDB is</h3>
+<ul>
+  <li>A <b>modular indexer</b> for Midnight. It reads blocks from a Midnight node and stores what its modules compute in PostgreSQL.</li>
+  <li>It is built from <b>modules</b>. Core modules follow the chain and store its data, such as the ledger's events. Feature modules each add one function on top of the core, and a server runs only the ones it wants.</li>
+  <li><b>Private sync</b> is two feature modules: <code>mod-shielded</code> and <code>mod-dust</code>.</li>
+  <li>It parses with the official <code>midnight-ledger</code> packages and stores <b>finalized blocks only</b>, so a height names one state.</li>
+  <li>It runs on <b>Node.js with PostgreSQL 18</b>, or in a <b>browser on PGlite</b>.</li>
+</ul>
+
+<h3>What PIR is</h3>
+<ul>
+  <li><b>Private Information Retrieval</b>: a client reads one record from a server's PIR-Table, and the server cannot tell which record it was.</li>
+  <li>The server still does the work. It computes over <b>every cell</b> of the PIR-Table for every request, which is why it cannot tell.</li>
+  <li>The scheme used here is <b>ReinsPIRe</b>: <a href="https://eprint.iacr.org/2026/1934">ReinsPIRe: High-Throughput, Low-Communication PIR with Server Preprocessing</a> (ePrint 2026/1934). <a href="#s4">Section 4</a> describes it.</li>
+</ul>
+
+<h3>The goals</h3>
+<ul>
+  <li><b>Private sync.</b> Sync shielded tokens and Dust with privacy, without trusting the server or the network to keep anything private.
+    <ul>
+      <li>What that covers: which outputs, nullifiers, first coins and tree positions a wallet reads.</li>
+      <li>What it does not cover: the server can still leave data out, and the server and the network still see when a wallet calls and from where (<a href="#s15">section 15</a>).</li>
+    </ul>
+  </li>
+  <li><b>A Midnight PIR protocol.</b> Implement a version of the PIR protocol specialised for Midnight that consumer-grade hardware can compute: the server's part on one consumer GPU, the client's part on a phone or in a browser (<a href="#s13">sections 13</a> and <a href="#s14">14</a>).</li>
+  <li><b>Reference apps.</b> Deliver reference apps for Web, Android and iOS.</li>
+</ul>
+
+<div class="sc">
+  <div class="server"><b>Server</b><ul>
+    <li>Holds public chain data only: files and PIR-Tables built from finalized blocks.</li>
+    <li>Holds no key and no state per wallet.</li>
+  </ul></div>
+  <div class="client"><b>Client</b><ul>
+    <li>Holds the seed and every key.</li>
+    <li>Does all the searching, decrypting and checking on the device.</li>
+  </ul></div>
+</div>
+
+<figure>
+  <div class="fig-head"><span class="fig-no">Fig. 01</span><span class="fig-title">Who holds what, and who sees what</span><span class="fig-ctl"></span></div>
+  <div class="fig-stage">
+    <div id="f1"></div>
+  </div>
+  <figcaption>Figure 1 (schematic). Who holds what, and who sees what.</figcaption>
+</figure>
+
+<!-- ============================================================ 2 -->
+<h2 id="s2"><span class="num">02</span> Wins and costs</h2>
+<p class="note">All sizes and times are at Mainnet's size in Q4 2026 unless a line says otherwise. Server times are from one machine, with an RTX 4090 GPU.
+A <b>data point</b> is one shielded coin on chain: the commitment of one shielded output.
+A <b>call</b> is one <code>POST</code> of 32 requests, padded with dummies; a wallet may send fewer,
+down to a single-request call. How the numbers grow at 1 and 10 million data points is in the tables of <a href="#s13">section 13</a> (server) and <a href="#s14">section 14</a> (client), with the benchmarks.</p>
+
+<div class="sc">
+  <div class="server"><b>Server: wins</b><ul>
+    <li>No key to protect and no trusted hardware: everything it holds is public.</li>
+    <li>It answers a call in 0.3 ms of GPU time.</li>
+    <li>It follows the chain block by block. A chain block changes one column block in most PIR-Tables, and that work takes less than 3% of the 6 s between two blocks.</li>
+  </ul><b>Server: costs</b><ul>
+    <li>An answer reads every cell, so every PIR-Table stays in memory: 1,064 MiB of GPU memory for the six PIR-Tables.</li>
+    <li>The less than 3% is with the blocks built by the GPU's native kernels (CUDA or Metal). Built through WebGPU, a chain block's work takes 6% of the 6 s; compiled on the CPU, 24%.</li>
+    <li>Disk for the last 20 heights: about 34 MB per PIR-Table for each height that changed it (calculated).</li>
+  </ul></div>
+  <div class="client"><b>Client: wins</b><ul>
+    <li><b>Private.</b> Neither the server nor the network learns which outputs, nullifiers, first coins or tree positions the wallet reads, so neither can tell which coins are its own.</li>
+    <li>No change to the ledger, to keys or to transactions. The wallet uses the ledger's own derivations.</li>
+    <li>Per PIR-Table it downloads 14,848 bytes of masks per column block, not the PIR-Table.</li>
+    <li>Building a request takes 4.5 ms; decoding takes under 1.4 ms.</li>
+    <li>A wallet that comes back after being offline downloads only what was appended since.</li>
+  </ul><b>Client: costs</b><ul>
+    <li>The first sync is the large one: the wallet downloads and scans the public files whole, 36 bytes for every shielded output on chain and 7 bytes for every nullifier (1.37 MB and 266 KB), unless it knows its date (<a href="#s6">section 6</a>). The files grow with the chain, and the first download with them (<a href="#s14">section 14</a>).</li>
+    <li>To read 1 data point, a single-request call: 40 to 103 KB up and 6 to 11 KB down. It shows the server how many records the wallet reads, not which.</li>
+    <li>To read up to 32 data points, a call: 1.3 to 3.3 MB up and 0.2 to 0.4 MB down, the same size whatever the wallet needed.</li>
+    <li>A Merkle path stays valid for <code>global_ttl</code>, 14 days; a wallet whose path is older reads it again before it spends.</li>
+  </ul></div>
+</div>
+
+<p><b>Limits on both sides</b></p>
+<ul>
+  <li>Privacy, not correctness. The wallet's checks catch wrong data, not missing data.</li>
+  <li>The scheme's parameter profile is marked experimental by its authors, and two of its choices have no published analysis (<a href="#s15">section 15</a>).</li>
+</ul>
+
+<figure>
+  <div class="fig-head"><span class="fig-no">Fig. 02</span><span class="fig-title">The bytes of one private read</span><span class="fig-ctl"></span></div>
+  <div class="fig-stage">
+    <div id="f2"></div>
+  </div>
+  <figcaption>Figure 2 (calculated, log scale). The bytes of one private read, and of the public files and masks a wallet downloads.</figcaption>
+</figure>
+
+<!-- ============================================================ 3 -->
+<h2 id="s3"><span class="num">03</span> The two parts: IPIR and file hints</h2>
+<p>Every private read has the same two steps: find the index in a public file, then read the record at that index by PIR.</p>
+
+<div class="sc">
+  <div class="server"><b>Server</b><ul>
+    <li><b>File hints:</b> publishes small public files, a few bytes per chain item, append-only. Every wallet downloads the same bytes.</li>
+    <li><b>IPIR:</b> keeps PIR-Tables in memory and answers encrypted requests for one row.</li>
+  </ul></div>
+  <div class="client"><b>Client</b><ul>
+    <li><b>File hints:</b> searches its copy of the files with its keys. The search happens on the device, so it tells the server nothing.</li>
+    <li><b>IPIR:</b> reads the record at each index it found, without revealing the index.</li>
+    <li>A match in a file is a candidate, since an entry holds only part of a value: the wallet keeps every match, never only the first, and the record it reads settles each one.</li>
+  </ul></div>
+</div>
+
+<figure>
+  <div class="fig-head"><span class="fig-no">Fig. 03</span><span class="fig-title">One chain event, one file entry, one record</span><span class="fig-ctl"></span></div>
+  <div class="fig-stage">
+    <div id="f3"></div>
+  </div>
+  <figcaption>Figure 3 (schematic). One chain event adds entry <i>i</i> to a file and record <i>i</i> to its PIR-Table; the wallet finds <i>i</i> in the file and reads the record by PIR.</figcaption>
+</figure>
+
+<p><b>Modules.</b> UmbraDB is built from modules:</p>
+<ul>
+  <li><b>Core modules</b> follow the chain and store its data, such as the ledger's events.</li>
+  <li><b>Feature modules</b> each add one function on top of the core. A server runs only the ones it wants.</li>
+  <li><b>Private sync</b> is two feature modules, <code>mod-shielded</code> and <code>mod-dust</code>.</li>
+  <li>Each of the two reads the core's stored events and publishes its <b>names</b> through submodules, drawn below. A name is a public file, a PIR-Table, or both.</li>
+  <li>A submodule is a module too: a server enables the ones it wants beside its sync module.</li>
+</ul>
+
+<figure>
+  <div class="fig-head"><span class="fig-no">Fig. 03b</span><span class="fig-title">Sync modules and their submodules</span><span class="fig-ctl"></span></div>
+  <div class="fig-stage">
+    <div id="f3b"></div>
+  </div>
+  <figcaption>Figure 3b (schematic). The two sync modules, their submodules, and the files and PIR-Tables each one gives.</figcaption>
+</figure>
+
+<!-- ============================================================ 4 -->
+<h2 id="s4"><span class="num">04</span> How ReinsPIRe works</h2>
+<p>IPIR+SP is the set of crates the Zcash wallet team built on ReinsPIRe (<a href="https://eprint.iacr.org/2026/1934">ePrint 2026/1934</a>), which builds on InsPIRe
+(<a href="https://eprint.iacr.org/2025/1352">ePrint 2025/1352</a>). The PIR-Table is a matrix of 16-bit cells, and one request reads one whole row.</p>
+
+<div class="sc">
+  <div class="server"><b>Server</b><ul>
+    <li>Keeps the matrix. A record of <i>B</i> bytes takes ⌈<i>B</i> / 2⌉ cells; a row holds several records side by side.</li>
+    <li>Ahead of time, per block of 2,048 columns: computes the block's packing matrix (33.6 MB, kept in memory) and its public masks (14,848 B).</li>
+    <li>Per request: multiplies the PIR-Table by the request, one multiply-add per cell, then packs each block of 2,048 column results into one answer with the key the request carries.</li>
+  </ul></div>
+  <div class="client"><b>Client</b><ul>
+    <li>Draws a new secret for every request.</li>
+    <li>Builds the request: an encrypted row selector (49 bits per row) and a key for the packing (27,648 B).</li>
+    <li>Downloads each column block's masks once per PIR-Table state.</li>
+    <li>Decodes the answer (22 bits per column) with its secret and the masks, and keeps the record it wanted from the row. Decoding gives no error for a wrong answer or for wrong masks: the wallet checks the record (<a href="#s15">section 15</a>).</li>
+  </ul></div>
+</div>
+
+<figure>
+  <div class="fig-head"><span class="fig-no">Fig. 04</span><span class="fig-title">One PIR read</span><span class="fig-ctl"></span></div>
+  <div class="fig-stage">
+    <div id="f4"></div>
+    <div class="controls" id="f4c"></div>
+    <div class="say" id="f4t"></div>
+  </div>
+  <figcaption>Figure 4 (example, real arithmetic). One PIR read on a PIR-Table of six rows and eight columns. The sizes are an example, not secure.</figcaption>
+</figure>
+
+<p><b>At real size.</b> Every size on this page follows from three numbers: a request costs 49 bits per row of the
+PIR-Table, an answer 22 bits per column, and the masks 14,848 bytes per block of 2,048 columns. So rows make the upload
+larger, columns make the download larger, and a PIR-Table is shaped to balance the two.</p>
+
+<p><label>Records in the PIR-Table: <select id="szN">
+  <option value="38053" selected>38,053 (Mainnet's shielded outputs)</option>
+  <option value="100000">100,000</option>
+  <option value="1000000">1 million</option>
+  <option value="10000000">10 million</option>
+  <option value="20000000">20 million</option>
+</select></label> of 98 bytes each, the read record: 41 fit side by side in one column block.</p>
+
+<table>
+  <tr><th>What moves</th><th>Size</th><th>What it grows with</th></tr>
+  <tr><td>The PIR-Table's shape</td><td><b id="szShape">2,048 rows × 2,048 columns</b>: <span id="szCells">1 column block, 4.2 million cells</span></td><td>Records</td></tr>
+  <tr><td>Request (up)</td><td>36 B header + 27,648 B key + 49 bits per row: <b id="szReq">40,228 B</b></td><td>Rows</td></tr>
+  <tr><td>Answer (down)</td><td>68 B header + 22 bits per column: <b id="szAns">5,700 B</b></td><td>Columns</td></tr>
+  <tr><td>Masks (down, once per PIR-Table state)</td><td>14,848 B per column block: <b id="szMask">14,848 B</b> for the whole PIR-Table</td><td>Columns</td></tr>
+  <tr><td>A call, 32 requests</td><td><b id="szCall">1.29/0.18 MB (Up/Down)</b></td><td>Rows and columns</td></tr>
+  <tr><td>Limits of a PIR-Table</td><td>Rows and columns are multiples of 2,048; at most 32,768 rows and 2^30 cells</td><td></td></tr>
+</table>
+<p class="note">The shape is the one the server's rule gives for exactly that many records: among the shapes that hold
+them, the one whose request plus answer is fewest bytes. A server builds a PIR-Table with room for growth, so the PIR-Table it
+serves can be a step larger.</p>
+
+<details>
+  <summary>The scheme's parameters</summary>
+  <ul>
+    <li>Ring dimension 2,048, modulus 2^54, cells of 16 bits.</li>
+    <li>Masks: 2 polynomials × 2,048 coefficients × 29 bits = 14,848 B per column block.</li>
+    <li>Without packing (calculated) the client would need each column's hint: 2,048 numbers of 54 bits, 28.3 MB per column block.</li>
+  </ul>
+</details>
+
+<!-- ============================================================ 5 -->
+<h2 id="s5"><span class="num">05</span> PIR-Tables that follow the chain</h2>
+<p>A chain block arrives every 6 seconds. A PIR-Table takes its new records without being rebuilt.</p>
+
+<div class="sc">
+  <div class="server"><b>Server</b><ul>
+    <li>Fills one column block before it starts the next, so a PIR-Table that only grows has one open block.</li>
+    <li>At each chain block: writes the new records and recompiles only the column blocks that changed, 41 ms a block at best.</li>
+    <li>Grows in columns: a new column block changes nothing in the others.</li>
+    <li>Allocates room for about six months of growth. When it is full, rebuilds in the background and switches at one height.</li>
+    <li>Answers at each of the last 20 heights (120 s).</li>
+    <li>At 2^30 cells the name gains a PIR-Table.</li>
+  </ul></div>
+  <div class="client"><b>Client</b><ul>
+    <li>Names a height in every call. A height outside the window is refused.</li>
+    <li>After a chain block: downloads the masks of each column block that changed, 14,848 B each.</li>
+    <li>After a rebuild that changes the rows: downloads every mask of that PIR-Table again.</li>
+    <li>After a split: computes each record's PIR-Table and index again.</li>
+  </ul></div>
+</div>
+
+<details>
+  <summary>More on blocks, room, the window and splits</summary>
+  <ul>
+    <li><b>Open blocks:</b> two Dust PIR-Tables (first coins, generation paths) also change records in place, so a chain block can change other blocks of theirs.</li>
+    <li><b>Columns:</b> a new column block leaves the others as they are because the PIR-Table's public randomness depends on its rows only.</li>
+    <li><b>Room:</b> a build allocates the PIR-Table's records plus about six months of growth, a number of records set per PIR-Table from the chain's rate.</li>
+    <li><b>The window:</b> the current PIR-Table is in memory; on disk are the packing matrix and masks of each column block that differed at an older height. Each stored packing matrix carries a label (its PIR-Table, block and height), checked when it is read. Every PIR-Table answers at each of those heights as a PIR-Table built at that height would; after a rebuild or a split the old layout stays until its last height leaves.</li>
+    <li><b>Splits:</b> N becomes N + 1, and every record is placed again at PIR-Table <i>key mod N</i>, index ⌊<i>key / N</i>⌋. A group PIR-Table splits at 131,072 groups, its width being capped. After a split a call sends ⌈32 / N⌉ requests to each of the N PIR-Tables, and every PIR-Table holds an even mix of old and new records, so the PIR-Table a request goes to says nothing about a coin's age.</li>
+    <li><b>Masks:</b> a wallet downloads no nullifier masks to sync. After a rebuild the masks of the two shielded PIR-Tables read at a sync are about 342 KB at 10 million outputs.</li>
+  </ul>
+</details>
+
+<figure>
+  <div class="fig-head"><span class="fig-no">Fig. 05</span><span class="fig-title">PIR-Tables as the chain grows</span><span class="fig-ctl"></span></div>
+  <div class="fig-stage">
+    <div id="f5"></div>
+    <div class="controls" id="f5c"></div>
+    <div class="say" id="f5t"></div>
+  </div>
+  <figcaption>Figure 5 (example). How records fill a PIR-Table as the chain grows, when the PIR-Table is rebuilt, and when a name is split into several PIR-Tables.</figcaption>
+</figure>
+
+<!-- ============================================================ 6 -->
+<h2 id="s6"><span class="num">06</span> File hints</h2>
+<p>A public file holds a few bytes per chain item. Nearly all of them only grow, so a byte range once written never changes.</p>
+
+<div class="sc">
+  <div class="server"><b>Server</b><ul>
+    <li><b>Growth:</b> appends each block's entries. Entries have a fixed size, so entry <i>i</i> is at byte <i>i</i> × size and no index is needed. A block that adds nothing to a file writes nothing.</li>
+    <li><b>The date file:</b> <code>file/date-map</code> holds a start time, then one pointer pair per day: how far each file grew that day. It follows from the chain alone, so every server writes the same file.</li>
+    <li><b>Live updates:</b> pushes one WebSocket message per height on <code>mod-shielded.generations</code> and <code>mod-dust.generations</code>, carrying that block's new entries. Every subscriber gets the same message.</li>
+    <li><b>Partial bytes:</b> serves each file by byte range, as of any height of its window, with an <code>ETag</code> a wallet can compute again over its own copy.</li>
+  </ul></div>
+  <div class="client"><b>Client</b><ul>
+    <li><b>First sync with a date:</b> reads the whole date map, takes the pointer for its date, steps back a random amount, and downloads from there to the end.</li>
+    <li><b>First sync without a date:</b> downloads from the first byte.</li>
+    <li><b>Connected:</b> appends each message's entries to its copy and compares them with its keys. After a missed height it reads the files' new bytes instead.</li>
+    <li><b>Back after being offline:</b> a wallet that synced before still holds its copy of each file. It asks only for the bytes after those it holds, with <code>Range</code>, every file as of one height. It needs no manifest for this.</li>
+  </ul></div>
+</div>
+
+<figure>
+  <div class="fig-head"><span class="fig-no">Fig. 06</span><span class="fig-title">One public file as it grows</span><span class="fig-ctl"></span></div>
+  <div class="fig-stage">
+    <div id="f6"></div>
+    <pre id="f6t"></pre>
+  </div>
+  <figcaption>Figure 6 (example). One public file as it grows, and three wallets' copies of it.</figcaption>
+</figure>
+
+<details>
+  <summary>The Dust spend file, the one file with entries of variable size</summary>
+  <ul>
+    <li>Entries are compressed in chunks of 4,096 (magic <code>PSSDUST1</code>): the 4-byte nullifier prefixes first, then the declared times, fees and positions as differences. About 9 bytes per entry.</li>
+    <li>A full chunk never changes. <code>file/spends-chunks</code> gives each chunk's first byte, 8 bytes per chunk.</li>
+    <li>To read from entry <i>e</i>: chunk ⌊<i>e</i> / 4,096⌋, its start from the index, then a <code>Range</code> from that byte.</li>
+    <li>923,157 spends in 226 chunks, about 8.4 MB, with an index of 1,808 bytes.</li>
+  </ul>
+</details>
+
+<!-- ============================================================ 7 -->
+<h2 id="s7"><span class="num">07</span> What a sync needs</h2>
+<p>To know its balance a wallet needs its coins and which of them are spent. To spend one it also needs a Merkle path
+and a root the ledger still accepts.</p>
+
+<div class="sc">
+  <div class="server"><b>Server</b><ul>
+    <li>Serves commitments, nullifiers and the trees' data, as files and as PIR-Tables.</li>
+    <li>Publishes each height's roots in its manifest.</li>
+  </ul></div>
+  <div class="client"><b>Client</b><ul>
+    <li>Computes everything that depends on a key: which outputs are its own, each coin's commitment and nullifier, each next Dust coin.</li>
+    <li>Supplies the secret key, the randomness and the proof of a spend.</li>
+  </ul></div>
+</div>
+
+<figure>
+  <div class="fig-head"><span class="fig-no">Fig. 07</span><span class="fig-title">What a sync needs, and where it comes from</span><span class="fig-ctl"></span></div>
+  <div class="fig-stage">
+    <div id="f7"></div>
+  </div>
+  <figcaption>Figure 7 (schematic). Each need and where it comes from, for shielded tokens and for Dust.</figcaption>
+</figure>
+
+<ul>
+  <li>A shielded spend needs one path of 32 sibling hashes. A Dust spend needs two: one in the Dust commitment tree and one in the generation tree.</li>
+  <li>A shielded transfer pays its fee in Dust, so a wallet that spends uses both modules, each at its own height.</li>
+</ul>
+
+<!-- ============================================================ 8 -->
+<h2 id="s8"><span class="num">08</span> Shielded sync</h2>
+
+<div class="sc">
+  <div class="server"><b>Server: files (the same for every client)</b><ul>
+    <li><code>file/commitments</code>: 36 bytes per shielded output, in tree order.</li>
+    <li><code>file/nullifiers</code>: the first 7 bytes of every nullifier, in chain order.</li>
+    <li><code>file/paths</code>: the root of each full group of 256 commitments, 32 bytes each. A wallet computes the upper part of a Merkle path from them; the manifest gives the tree's <code>root</code> (<a href="#s9">section 9</a>).</li>
+  </ul><b>Server: PIR-Tables</b><ul>
+    <li><code>query/commitments</code>: the read PIR-Table, one 98-byte record per tree position.</li>
+    <li><code>query/nullifiers</code>: one 33-byte record per entry of the file, record <i>i</i> for entry <i>i</i>, that tells where a coin was spent. Optional for a wallet; not read to sync.</li>
+    <li><code>query/paths</code>: one 8,192-byte record per group of 256 commitments, the lower part of a coin's Merkle path (<a href="#s9">section 9</a>).</li>
+  </ul></div>
+  <div class="client"><b>Client</b><ul>
+    <li><b>Scan:</b> for each entry, computes the pad from the entry's point and its own key and compares 4 bytes. On the device's GPU: 11.1 µs per entry.</li>
+    <li><b>Read:</b> reads each match's record by PIR at its tree position.</li>
+    <li><b>Check:</b> decrypts the coin, recomputes its commitment and compares 16 bytes. This drops a false match (about one in 2^32 per entry) and a forged ciphertext.</li>
+    <li><b>Spent or not:</b> derives the coin's nullifier and compares its first 7 bytes with every entry of the nullifier file. It keeps every matching entry, not only the first; one or more matches are taken as a spend. No PIR call.</li>
+    <li><b>Merkle path, to spend:</b> reads the coin's group of 256 commitments by PIR, downloads the public group roots, computes the path's 32 siblings and checks that they lead to the manifest's root.</li>
+  </ul></div>
+</div>
+
+<figure>
+  <div class="fig-head"><span class="fig-no">Fig. 08</span><span class="fig-title">The five steps of a shielded sync</span><span class="fig-ctl"></span></div>
+  <div class="fig-stage">
+    <div id="f8"></div>
+    <div class="controls" id="f8c"></div>
+    <div class="say" id="f8t"></div>
+  </div>
+  <figcaption>Figure 8 (schematic). The five steps of a shielded sync. The wallet starts every exchange.</figcaption>
+</figure>
+
+<details>
+  <summary>The read record, byte by byte (98 bytes, record <i>p</i> for tree position <i>p</i>)</summary>
+  <table>
+    <tr><th>Bytes</th><th>Field</th><th>Why</th></tr>
+    <tr><td>0–15</td><td>The commitment's first 16 bytes</td><td>The wallet recomputes the commitment of the coin it decrypts and compares</td></tr>
+    <tr><td>16</td><td>Element 1, low byte</td><td>The nonce's last byte; the wallet computes the pad, so one byte gives the message</td></tr>
+    <tr><td>17–48</td><td>Element 2, all 32 bytes</td><td>The nonce's other 31 bytes</td></tr>
+    <tr><td>49</td><td>Element 3, low byte</td><td>The token type's last byte</td></tr>
+    <tr><td>50–81</td><td>Element 4, all 32 bytes</td><td>The token type's other 31 bytes</td></tr>
+    <tr><td>82–97</td><td>Element 5, low 16 bytes</td><td>The value</td></tr>
+  </table>
+  <p class="note">All zero: the output has no ciphertext. The nullifier record is 33 bytes: bytes 7 to 31 of the
+  nullifier (25), the height it was spent at (4) and the transaction's index in that block (4).</p>
+</details>
+
+<ul>
+  <li>The commitments file does not hold commitments. It holds what a wallet needs to recognise an output: the sender's point and 4 bytes of the ciphertext's first element.</li>
+  <li>Seven bytes match by chance about once in 2^56 per entry and coin, so a match is taken as a spend and the nullifier PIR-Table is not read to sync. It tells the height and transaction of a spend, for a wallet that shows its history.</li>
+  <li>Two nullifiers can share their 7 bytes. To be certain, or to show a spend's details, a wallet reads the records at all the matching positions and takes the one whose 25 bytes complete its nullifier. If none does, the file does not show the coin spent.</li>
+  <li>A wallet downloads the nullifier file from its date mark, or from the count it holds, as any public file.</li>
+  <li>No PIR-Table stores a coin's nullifier next to its position. The wallet derives it; storing it would link the two, which Zswap hides.</li>
+</ul>
+
+<!-- ============================================================ 9 -->
+<h2 id="s9"><span class="num">09</span> The Merkle path</h2>
+<p>The Zswap tree has 2^32 leaf positions. A spend proves its coin is in the tree with one path: 32 sibling hashes,
+one per level, and a root.</p>
+
+<div class="sc">
+  <div class="server"><b>Server</b><ul>
+    <li>Cuts the leaves into groups of 256.</li>
+    <li><code>query/paths</code>: a group's 256 commitments, one 8,192-byte record, by PIR.</li>
+    <li><code>file/paths</code>: the root of every full group, 32 bytes each, public.</li>
+    <li>In the manifest: <code>root</code>, the tree's root at that height, and <code>openRoot</code>, the root of the group still filling: the server hashes it from that group's commitments so far, with zeros in the empty slots, at every height.</li>
+  </ul></div>
+  <div class="client"><b>Client</b><ul>
+    <li><b>Lower 8 siblings:</b> hashes them from its group's 256 commitments. One PIR request.</li>
+    <li><b>Upper 24 siblings:</b> computes them from the public group roots, the open root (<code>openRoot</code>, in the manifest), and zero for empty subtrees.</li>
+    <li>Checks that the path leads to the manifest's root, then spends within <code>global_ttl</code> (14 days; the manifest carries it).</li>
+  </ul></div>
+</div>
+
+<figure>
+  <div class="fig-head"><span class="fig-no">Fig. 09</span><span class="fig-title">Where each node of a Merkle path comes from</span><span class="fig-ctl"></span></div>
+  <div class="fig-stage">
+    <div id="f9"></div>
+    <div class="controls" id="f9c"></div>
+    <div class="say" id="f9t"></div>
+  </div>
+  <figcaption>Figure 9 (example). A small Merkle tree in groups of 4 leaves, coloured by where the wallet gets each node of a path; the real tree has 32 levels and groups of 256. Click a leaf or move the slider.</figcaption>
+</figure>
+
+<ul>
+  <li>Why the split: read in the open, the siblings near a coin would show where in the tree it is, so roughly when it was made. The siblings far from it cover so many coins that a public file of them tells nothing.</li>
+  <li>A leaf is its commitment's first 31 bytes, with byte 31 cleared, in the shielded tree and in the Dust tree. The group record holds all 32 bytes.</li>
+  <li>The group roots are small: 32 bytes per 256 outputs, 1.25 MB at 10 million outputs, against 360 MB for the commitments file.</li>
+  <li>A row of a group PIR-Table holds at most 4 groups (8 column blocks). A group of 256 is stored as two halves of 128 leaves, one column block each, side by side in one row, so one request returns all 256. A new commitment changes one column block. The server keeps 33.6 MB of compiled packing per column block, so the cap holds a group PIR-Table's packing at 0.27 GB; a larger tree gets more rows at a rebuild. The cost is in the request, 49 bits per row.</li>
+</ul>
+
+<!-- ============================================================ 10 -->
+<h2 id="s10"><span class="num">10</span> Dust sync</h2>
+<p>A Dust spend is one-to-one: it publishes the spent coin's nullifier and the new coin's commitment. Each Night coin
+starts one chain of Dust coins, and a wallet derives every coin of its chains itself. By design, Dust is served for the
+current ledger era.</p>
+
+<div class="sc">
+  <div class="server"><b>Server: files (the same for every client)</b><ul>
+    <li><code>file/first-coins</code>: 4 bytes per first coin, the start of its owner's Dust public key.</li>
+    <li><code>file/spends</code>: every Dust spend of the era, about 9 bytes each: 4 bytes of the nullifier, the declared time, the fee, the new coin's position.</li>
+    <li><code>file/paths</code>, <code>file/generation-paths</code>: the roots of the groups of each tree, 32 bytes each.</li>
+  </ul><b>Server: PIR-Tables</b><ul>
+    <li><code>query/first-coins</code>: one 64-byte record per first coin.</li>
+    <li><code>query/paths</code>: groups of 256 Dust commitments.</li>
+    <li><code>query/generation-paths</code>: groups of 256 generation leaf hashes.</li>
+    <li>There is no Dust nullifier PIR-Table.</li>
+  </ul></div>
+  <div class="client"><b>Client</b><ul>
+    <li><b>First coins:</b> compares the map's entries with its keys and reads each match's record by PIR.</li>
+    <li><b>Walk, on the device:</b> computes the coin's nullifier, searches the spend file for its first 4 bytes, derives the next coin from every matching entry, and repeats until nothing matches.</li>
+    <li><b>Check:</b> reads the group of each chain's last coin by PIR. The commitment at its slot must be the one it computed.</li>
+    <li><b>To spend:</b> the same group gives the lower 8 siblings; a generation group by PIR gives the second path's.</li>
+  </ul></div>
+</div>
+
+<figure>
+  <div class="fig-head"><span class="fig-no">Fig. 10</span><span class="fig-title">One chain of a wallet’s Dust</span><span class="fig-ctl"></span></div>
+  <div class="fig-stage">
+    <div id="f10"></div>
+    <div class="controls" id="f10c"></div>
+    <div class="say" id="f10t"></div>
+  </div>
+  <figcaption>Figure 10 (schematic). One chain of a wallet's Dust, from its first coin to its last. The wallet starts every exchange.</figcaption>
+</figure>
+
+<details>
+  <summary>The first-coin record, byte by byte (64 bytes, record <i>i</i> for the <i>i</i>-th first coin of the era)</summary>
+  <table>
+    <tr><th>Bytes</th><th>Field</th><th>Why</th></tr>
+    <tr><td>0–31</td><td>The Night output's initial nonce</td><td>Gives the Dust nonce with the wallet's key</td></tr>
+    <tr><td>32–43</td><td>Initial value</td><td>Part of the commitment; 0 for most first coins</td></tr>
+    <tr><td>44–47</td><td>Creation time</td><td>Part of the commitment</td></tr>
+    <tr><td>48–51</td><td>Commitment position</td><td>Where the wallet checks the coin and reads its path</td></tr>
+    <tr><td>52–59</td><td>Night value</td><td>The coin's growth</td></tr>
+    <tr><td>60–63</td><td>Time the Night was spent, all ones while unspent</td><td>Written in place when the Night is spent; after that the Dust stops growing and decays</td></tr>
+  </table>
+  <p class="note">A record's last 4 bytes change in place. <code>file/first-coins-changes</code> lists each change
+  (index and new time, 8 bytes), so a wallet that was away updates its own records without a PIR call.</p>
+</details>
+
+<ul>
+  <li>A PIR-Table position and a tree position are the same number, so one group read serves both uses: it shows that a commitment exists, and it gives that commitment's lower path.</li>
+  <li>Why one PIR-Table and not two: the Dust commitment tree is the largest PIR-Table in the system (933,567 leaves, against 38,053 shielded outputs). A check PIR-Table of one commitment per position next to the group PIR-Table would store every commitment twice, so the design keeps only the groups: 0.67 GB less memory and one PIR-Table fewer to compile.</li>
+  <li>The coin that is checked is the coin that pays the next fee: a chain's last coin. The group that shows it exists is the group its path needs.</li>
+  <li>The group read happens at every sync, so it does not hint that a fee is about to be paid.</li>
+  <li>A false match in the walk (another wallet's entry with the same 4 bytes) leads to a commitment that is not at the entry's position. The wallet drops it and searches on.</li>
+</ul>
+
+<!-- ============================================================ 11 -->
+<h2 id="s11"><span class="num">11</span> Putting it all together</h2>
+<p>One wallet, from a first sync to a spend: shielded tokens and Dust sync privately.</p>
+
+<div class="sc">
+  <div class="server"><b>Server</b><ul>
+    <li>Serves byte ranges of public files and answers calls. It runs the same work for every wallet.</li>
+  </ul></div>
+  <div class="client"><b>Client</b><ul>
+    <li>Finds, decrypts, derives and checks. Every step that uses a key runs on the device.</li>
+  </ul></div>
+</div>
+
+<figure>
+  <div class="fig-head"><span class="fig-no">Fig. 11</span><span class="fig-title">One wallet, from a first sync to a spend</span><span class="fig-ctl"></span></div>
+  <div class="fig-stage">
+    <div id="f11"></div>
+  </div>
+  <figcaption>Figure 11 (calculated). One wallet from a first sync to a spend: what it downloads and sends, in order.</figcaption>
+</figure>
+
+<div id="f11x"></div>
+
+<p><b>What the server saw across the whole run</b></p>
+<ul>
+  <li>Downloads of public files, the same bytes any wallet gets, starting at a randomised day.</li>
+  <li>Calls, every one the same size for its PIR-Table, each naming a height. Had the wallet sent fewer requests in a call: their number.</li>
+  <li>The times of those calls and the IP address they came from.</li>
+  <li>Not: a key, a position, a nullifier, how many of a call's 32 requests were real, or which coin was spent.</li>
+</ul>
+
+<!-- ============================================================ 12 -->
+<h2 id="s12"><span class="num">12</span> UmbraDB: How the code is organized</h2>
+<p>Two sync modules, their submodules, three libraries, and four additions to the core.</p>
+
+<div class="sc">
+  <div class="server"><b>Server</b><ul>
+    <li>Each sync module publishes one generation per block height, once every one of its submodules has that height. The switch is atomic.</li>
+    <li>The two sync modules do not depend on each other. Either runs alone.</li>
+    <li>The PIR submodules differ only in their records; the PIR-Table code is one library.</li>
+  </ul></div>
+  <div class="client"><b>Client</b><ul>
+    <li>One Rust crate over the upstream crates with one patch, the setup that does not hash the column count, with a WebAssembly build for the Web and UniFFI bindings for Swift and Kotlin. The client timed in section 14 ran on the unchanged crates.</li>
+    <li>It shares the derivation rules with the server: where a record is, which masks to download.</li>
+  </ul></div>
+</div>
+
+<figure>
+  <div class="fig-head"><span class="fig-no">Fig. 12</span><span class="fig-title">Core additions, sync modules and libraries</span><span class="fig-ctl"></span></div>
+  <div class="fig-stage">
+    <div id="f12"></div>
+  </div>
+  <figcaption>Figure 12 (schematic). The core additions, the two sync modules and the libraries they share.</figcaption>
+</figure>
+
+<!-- ============================================================ 13 -->
+<h2 id="s13"><span class="num">13</span> Running a server</h2>
+
+<h3>What you need</h3>
+<ul>
+  <li><b>A machine with a GPU.</b> One consumer GPU answers the calls: an NVIDIA card through CUDA, an Apple GPU through Metal, or another GPU through <code>wgpu</code>. Without one the CPU answers, more slowly.</li>
+  <li><b>GPU memory:</b> every PIR-Table stays on the GPU: 1,064 MiB for the six PIR-Tables, plus 898 MiB of working memory while a chain block's column blocks are built there.</li>
+  <li><b>PostgreSQL 18</b>, for a database synced from height 0 with the core modules <code>core-ledger-state</code> and <code>core-ledger-parameters</code>.</li>
+  <li><b>A Midnight node's WebSocket RPC</b> for the network. Blockfrost's Midnight RPC is the default, so a server needs no node of its own.</li>
+  <li><b>A clone of the <a href="https://github.com/midnightntwrk/umbradb">UmbraDB repository</a></b>, with Node.js and Rust's <code>rustup</code>. The part that answers PIR requests is a native add-on, built on the machine that runs it.</li>
+  <li><b>TLS in front.</b> UmbraDB listens in plain HTTP, so a deployment puts TLS in front of it. A cache there can keep a public file as of a height: those bytes never change.</li>
+</ul>
+
+<h3>How to launch</h3>
+<ol>
+  <li><b>Build the add-on:</b> <code>npm run build:native</code>. On Linux with NVIDIA's NVRTC library it also builds the CUDA backend.</li>
+  <li><b>Enable the modules</b> in <code>umbradb.config.ts</code>: <code>mod-shielded</code>, <code>mod-dust</code> or both, each with its submodules and a folder of its own for its files. For shielded sync:
+<pre>export const modules = [
+  MOD_SHIELDED, MOD_SHIELDED_COMMITMENTS, MOD_SHIELDED_OUTPUTS,
+  MOD_SHIELDED_NULLIFIERS, MOD_SHIELDED_PATHS,
+];
+// in entries:
+MOD_SHIELDED.entry({ start: 0, config: { folder: "data/mod-shielded" } }),
+MOD_SHIELDED_COMMITMENTS.entry({ start: 0, config: {} }),
+MOD_SHIELDED_OUTPUTS.entry({ start: 0, config: {} }),
+MOD_SHIELDED_NULLIFIERS.entry({ start: 0, config: {} }),
+MOD_SHIELDED_PATHS.entry({ start: 0, config: {} }),</pre></li>
+  <li><b>Check and run:</b> <code>npx umbradb config check umbradb.config.ts</code>, then <code>npx umbradb run</code>.</li>
+  <li><b>Wait for the first height.</b> While the database syncs the chain, the sync routes answer <code>503 not-ready</code>. Within 100 heights of the chain's head the modules build their PIR-Tables, then follow every block.</li>
+</ol>
+
+<h3>What it does while it runs</h3>
+<ul>
+  <li><b>Picks its backend at start</b>, by a probe: CUDA or Metal, then <code>wgpu</code>, then the CPU as the fallback. After a failure a PIR-Table is answered by the CPU and placed on the GPU again at its next block, at most three times in a row. A lost device needs a restart.</li>
+  <li><b>While a PIR-Table changes:</b> calls that arrive are still answered by the GPU; none falls back to the CPU. They wait for the block being built (the last line gives the wait).</li>
+  <li><b>Builds whole PIR-Tables in the background.</b> A start, a rebuild with more room and a split each build a whole PIR-Table. That work runs on a quarter of the CPU cores at lower priority, so the server keeps answering meanwhile.</li>
+  <li><b>The budget:</b> a chain block's work under 1 s. With the blocks built on the GPU a block takes 41 ms at 1 million outputs and 59 ms at 10 million (CUDA), or 353 and 384 ms through WebGPU. Compiled on the CPU it takes 1.43 s at today's size, over the budget.</li>
+  <li><b>Harder blocks:</b> these figures are from the CPU of an Apple M4 Max, at the 10-million shapes. A usual block takes 263 ms for the shielded PIR-Tables and 290 ms for the Dust PIR-Tables; a block whose records cross into the next column block, 613 and 638 ms; 1,200 outputs in one block, 463 ms. One case is over the budget: every served block of a Dust PIR-Table rewritten in one chain block (20 blocks), 1,723 ms, since a PIR-Table's blocks compile one after another on the CPU.</li>
+  <li><b>What a client sees:</b> a server's limits as refusals: <code>503 not-ready</code> until the first height is published, <code>409 height-ahead</code> with <code>Retry-After</code> when it is behind. In the benchmark, where the GPU builds the blocks, a call that arrives during a build waits for it: 252 ms at the median against 18 ms otherwise.</li>
+</ul>
+
+<p><b>How the server's work grows.</b> By shielded outputs on chain. Each time is from the benchmark's machine with an RTX 4090 GPU and a Ryzen 7 7700X CPU.</p>
+<table>
+  <tr><th>Server</th><th>Today (38,053 outputs)</th><th>1 million</th><th>10 million</th></tr>
+  <tr><td>Read PIR-Table, rows × columns</td><td>2,048 × 2,048</td><td>4,096 × 12,288</td><td>14,336 × 34,816</td></tr>
+  <tr><td>Answering a call (CUDA)</td><td></td><td>1.6 ms</td><td>6.8 ms</td></tr>
+  <tr><td>Answering a call, the GPU's own time (WebGPU)</td><td>0.3 ms</td><td></td><td>13.4 ms</td></tr>
+  <tr><td>Answering a single-request call (CUDA)</td><td></td><td>0.4 ms</td><td>1.8 ms</td></tr>
+  <tr><td>A chain block's work, blocks built by native GPU kernels (CUDA)</td><td></td><td>41 ms</td><td>59 ms</td></tr>
+  <tr><td>A chain block's work, blocks built through WebGPU</td><td>360 ms</td><td>353 ms</td><td>384 ms</td></tr>
+  <tr><td>A chain block's work, blocks compiled on the CPU</td><td>1,430 ms</td><td></td><td></td></tr>
+  <tr><td>Building the read PIR-Table from scratch, through WebGPU</td><td></td><td>154 ms</td><td>495 ms</td></tr>
+  <tr><td>GPU memory, the six PIR-Tables</td><td>1,064 MiB</td><td>1,544 MiB</td><td>3,904 MiB</td></tr>
+  <tr><td>GPU memory at most, while a chain block is built on the GPU</td><td>1,962 MiB</td><td>2,418 MiB</td><td>4,930 MiB</td></tr>
+</table>
+<ul class="note">
+  <li>An answer reads every cell, so its time grows with the PIR-Table: 4 million cells today, 50 million at 1 million outputs, 499 million at 10 million. A chain block's work stays near the same, since it is one column block in each of the six PIR-Tables whatever their size.</li>
+  <li>A chain block's work is timed while the GPU answers 2 calls a second.</li>
+  <li>The 1 and 10 million columns come from a later run of the benchmark than figure 13's top charts, except the GPU's own time, which is from that earlier run. Its read PIR-Table at 10 million is 14,336 × 34,816; the shape rule now gives 16,384 × 30,720.</li>
+</ul>
+
+<figure>
+  <div class="fig-head"><span class="fig-no">Fig. 13</span><span class="fig-title">Server benchmark: a call, a chain block’s work, calls a day</span><span class="fig-ctl"></span></div>
+  <div class="fig-stage">
+    <div id="f13"></div>
+  </div>
+  <figcaption>Figure 13 (benchmark: synthetic PIR-Tables). Top, through WebGPU: answering a call, by PIR-Table shape, and one chain block's work. Below (calculated): the calls a day one PIR-Table can answer, at 1 and at 10 million outputs.</figcaption>
+</figure>
+
+<details>
+  <summary>The benchmark by machine: compiling one column block, and what the figures do not cover</summary>
+<table>
+  <tr><th>Compiling one column block, ms</th><th>Ryzen 7 2700X (CPU), RTX 2060 (GPU)</th><th>Apple M4 Max</th><th>Ryzen 7 7700X (CPU), RTX 4090 (GPU)</th></tr>
+  <tr><td>CPU, upstream crates, 2,048 rows</td><td>1,174</td><td>337</td><td>586</td></tr>
+  <tr><td>CPU, faster compile patch, 2,048 rows</td><td>397</td><td>94</td><td>221</td></tr>
+  <tr><td>CPU, faster compile patch, 32,768 rows</td><td>806</td><td>189</td><td>478</td></tr>
+  <tr><td>GPU, 2,048 rows</td><td>57</td><td></td><td>41</td></tr>
+  <tr><td>GPU, 32,768 rows</td><td>96</td><td></td><td>50</td></tr>
+</table>
+<ul class="note">
+  <li>Not covered by these figures: real chain data, the CUDA backend, the 10-million-output shapes on the RTX 4090 (3 GiB of the card were free), and a whole server process's memory.</li>
+  <li>On the 6 GB RTX 2060 the blocks can be built on the GPU up to 8 million shielded outputs.</li>
+  <li>The 6,144 × 28,672 shape was the Dust commitment PIR-Table before its rows were capped at 4 groups. Its shape with the cap is 12,288 × 16,384 (201 million cells against 176 million). The GPU memory figures above are at that earlier shape, and with the nullifier PIR-Table at 16,384 × 18,432 (buckets and 40-byte records); it is now 8,192 × 22,528 at 10 million nullifiers.</li>
+</ul>
+  <p class="note">Source: <a href="https://github.com/midnight-experiments/ipir-benchmark-nvidia">ipir-benchmark-nvidia</a>.</p>
+</details>
+
+<!-- ============================================================ 14 -->
+<h2 id="s14"><span class="num">14</span> Building a client</h2>
+
+<div class="sc">
+  <div class="server"><b>Server: the routes</b><ul>
+    <li><code>GET …/manifest</code> and <code>GET …/&lt;height&gt;/manifest</code>: about 1.5 KB of JSON, only what a wallet cannot compute.</li>
+    <li><code>GET …/&lt;height&gt;/file/&lt;name&gt;</code>: a public file as of a height, by byte range. <code>GET …/file/&lt;name&gt;</code> gives the latest.</li>
+    <li><code>GET …/&lt;height&gt;/masks/&lt;name&gt;/&lt;table&gt;/&lt;block&gt;?genesis=…</code>: one column block's masks.</li>
+    <li><code>POST …/&lt;height&gt;/query/&lt;name&gt;?genesis=…</code>: one call. A call of fewer than 32 requests adds <code>counts</code>, its requests per PIR-Table (<code>counts=2,0,1</code>).</li>
+    <li><code>genesis</code> is the wallet's chain, 64 hexadecimal digits; a request that names another is refused as <code>chain-changed</code>.</li>
+    <li>WebSocket: <code>mod-shielded.generations</code>, <code>mod-dust.generations</code>.</li>
+  </ul></div>
+  <div class="client"><b>Client: the rules</b><ul>
+    <li>Derive a record's PIR-Table, block, row and columns from the manifest's shape with the shared rule.</li>
+    <li>A call sends ⌈32 / N⌉ requests to each of a name's N PIR-Tables, padded with dummies; a wallet that sends fewer sends only the requests it needs.</li>
+    <li>Download the masks of every block that holds records, for each PIR-Table read at a sync. The nullifier PIR-Table is optional: a wallet that reads where a coin was spent downloads, at the height it reads, the masks of every block of it that holds records, never of one block, and keeps none afterwards.</li>
+    <li>Keep every match in a file, not only the first, and settle each one with the record read for it.</li>
+    <li>Read every file as of one height, with <code>Range</code> from the bytes held; read the manifest and send calls at that same height.</li>
+    <li>On a refusal: read the manifest it points to, download the changed masks, send the call again.</li>
+  </ul></div>
+</div>
+
+<p><b>How the client's work grows.</b> By shielded outputs on chain, for a wallet that syncs from the first output. Sizes are calculated from the file and wire formats.</p>
+<table>
+  <tr><th>Client</th><th>Today (38,053 outputs)</th><th>1 million</th><th>10 million</th></tr>
+  <tr><td>Commitments file, 36 B an output</td><td>1.37 MB</td><td>36 MB</td><td>360 MB</td></tr>
+  <tr><td>Scanning it, 11.1 µs an entry</td><td>0.42 s</td><td>11 s</td><td>111 s</td></tr>
+  <tr><td>Nullifier file, 7 B a nullifier</td><td>266 KB</td><td>7 MB</td><td>70 MB</td></tr>
+  <tr><td>Group roots file, 32 B per 256 outputs</td><td>4.7 KB</td><td>125 KB</td><td>1.25 MB</td></tr>
+  <tr><td>Masks of the two PIR-Tables read at a sync</td><td>30 KB</td><td>148 KB</td><td>342 KB</td></tr>
+  <tr><td>A call to the read PIR-Table (Up/Down)</td><td>1.29/0.18 MB</td><td>1.69/1.08 MB</td><td>4.10/2.71 MB</td></tr>
+  <tr><td>A single-request call to it (Up/Down)</td><td>40/5.7 KB</td><td>53/34 KB</td><td>128/85 KB</td></tr>
+  <tr><td>A call to the group PIR-Table, for Merkle paths (Up/Down)</td><td>1.29/0.36 MB</td><td>1.29/0.72 MB</td><td>2.89/1.44 MB</td></tr>
+  <tr><td>Rows of the read PIR-Table, which set the time to build a request</td><td>2,048: 4.5 ms</td><td>4,096</td><td>16,384</td></tr>
+</table>
+<ul class="note">
+  <li>The files grow with the chain, one entry an output. A wallet that knows its date downloads the commitments file from there, and a wallet back after being offline only what was appended (<a href="#s6">section 6</a>).</li>
+  <li>A call grows far slower than the PIR-Table: the upload with its rows, the download with its columns (<a href="#s4">section 4</a>).</li>
+  <li>The 1 and 10 million columns count one nullifier an output. Building a request was timed at 2,048, 8,192 and 32,768 rows: 4.5, 7.5 and 18.9 ms (figure 14).</li>
+</ul>
+
+<figure>
+  <div class="fig-head"><span class="fig-no">Fig. 14</span><span class="fig-title">Client benchmark, and a call’s refusals</span><span class="fig-ctl"></span></div>
+  <div class="fig-stage">
+    <div id="f14"></div>
+  </div>
+  <figcaption>Figure 14. Left (benchmark): building one request, by platform and PIR-Table shape. Right (schematic): a call and its refusals.</figcaption>
+</figure>
+
+<table>
+  <tr><th>PIR-Table</th><th>Masks, once (14,848 B a column block; the benchmark client's file adds 36 B)</th><th>Request</th><th>Answer</th><th>Decoded row</th></tr>
+  <tr><td>2,048 × 2,048</td><td>14,884 B</td><td>40,228 B</td><td>5,700 B</td><td>4,096 B</td></tr>
+  <tr><td>8,192 × 4,096</td><td>29,732 B</td><td>77,860 B</td><td>11,332 B</td><td>8,192 B</td></tr>
+  <tr><td>32,768 × 2,048</td><td>14,884 B</td><td>228,388 B</td><td>5,700 B</td><td>4,096 B</td></tr>
+</table>
+<ul class="note">
+  <li>Decoding takes at most 1.35 ms and loading the masks from 1.5 ms. The client binary is about 0.5 MB native and 157,625 bytes as WebAssembly.</li>
+  <li>Running the WebAssembly in an interpreter, as an iOS app would have to, takes 230 ms per request at best, 40 times slower, so iOS and Android use the native bindings.</li>
+  <li>The times are the benchmark client's, on the unchanged crates.</li>
+  <li>These figures cover the PIR step only. The scan of the commitments file takes 11.1 µs per entry.</li>
+</ul>
+
+<!-- ============================================================ 15 -->
+<h2 id="s15"><span class="num">15</span> The security model and what is still open</h2>
+
+<div class="sc">
+  <div class="server"><b>Server: what is assumed of it</b><ul>
+    <li>For privacy: nothing beyond the hardness assumption. It sees only encrypted requests.</li>
+    <li>For correct answers: that it follows the protocol. Answers are not authenticated.</li>
+    <li>It can leave data out. A hidden coin looks like no coin.</li>
+  </ul></div>
+  <div class="client"><b>Client: what it must do</b><ul>
+    <li>A new secret for every request, also inside one call. One secret used twice reveals the difference of the two rows.</li>
+    <li>The masks of every block of a PIR-Table it reads, never only its own. 32 requests in a call, or fewer by choice.</li>
+    <li>Check what it decodes, since a forged or stale answer, or masks of the same setup with other contents, decode with no error to wrong cells: recompute the commitment (16 bytes, 128-bit strength), check a path against the manifest's root, and a record against what the wallet knows (a first coin's commitment in its group, a nullifier record's 25 bytes). A path to a root the ledger does not hold is refused by the ledger.</li>
+    <li>Pair masks with answers by generation: a call names its height, and the masks that decode its answer are those of that height.</li>
+  </ul></div>
+</div>
+
+<figure>
+  <div class="fig-head"><span class="fig-no">Fig. 15</span><span class="fig-title">Attack cost and decoding error</span><span class="fig-ctl"></span></div>
+  <div class="fig-stage">
+    <div id="f15"></div>
+  </div>
+  <figcaption>Figure 15 (calculated). Left: the cost of the best attack under four cost models. Right: the error in one decoded cell, against the decoding limit.</figcaption>
+</figure>
+
+<details open>
+  <summary>Where the profile differs from the papers</summary>
+  <ul>
+    <li>One key and two masks, where the papers use two keys and one mask. Not analysed in either paper.</li>
+    <li>Query masks with ring structure: rows / 2,048 ring samples instead of one sample per row.</li>
+    <li>Rounding of the query (49 bits), the answer (22 bits) and the masks (29 bits). Outside the papers' noise theorem; correctness rests on checks that certify decoding below 2^-128 for the recorded test PIR-Tables, up to 32,768 rows, and bound the query's part of the noise for any cells (margins of at least 160 bits against the 128 needed).</li>
+    <li>Cells of 16 bits (p = 2^16), which ReinsPIRe does not state for this modulus.</li>
+    <li>No second-dimension folding and no verifiable variant, so no protection against a server that answers wrongly.</li>
+  </ul>
+</details>
+
+<details open>
+  <summary>What is still open</summary>
+  <ul>
+    <li><b>An attack on Ring-LWE.</b> ReinsPIRe's privacy rests on Ring-LWE, and these parameters (one ring of degree 2,048, where the NIST standards repeat a ring of degree 256) meet the conditions of an attack <a href="https://github.com/anthropics/formal-math/tree/main/lattices/papers">published by Anthropic</a>, which gains as the ring grows. No parameter change within this design avoids it. No effect today: a break would need a server operator that stores a wallet's requests for years, a quantum computer and major improvements to the attack, all three, and it would reveal which rows a wallet read, never keys or funds. No change is planned; the fallback is SimplePIR, on plain LWE, at the cost of a larger download for the wallet.</li>
+    <li>Upstream labels the profile experimental. An independent review of the power-of-two modulus and of the key-dependent-message composition is listed there as required before production.</li>
+    <li>PIR-Tables of one row count share their public setup, whatever their width (seed and snapshot are 32 zero bytes, and the setup does not hash the column count). An independent review of this is open.</li>
+    <li>A block compiled as the chain advances carries no analysis of its own: served PIR-Tables rely on the recorded margin. An analysed block compile is open.</li>
+    <li>No constant-time audit of the client code.</li>
+    <li>What stays visible: when a wallet calls, how many calls it makes, the height each names, its IP address, and roughly which day its first download starts at; in a call of fewer than 32 requests, also how many it holds and, when a name has several PIR-Tables, which PIR-Table each request goes to (the record's key mod N).</li>
+  </ul>
+</details>
+
+<p class="note">Sources: the design specification of private sync as feature modules; the review of the IPIR+SP crates
+against the InsPIRe and ReinsPIRe papers; the benchmarks in
+<a href="https://github.com/midnight-experiments/ipir-benchmark-nvidia">ipir-benchmark-nvidia</a> and
+<a href="https://github.com/midnight-experiments/universal-gpu-reinspire-client">universal-gpu-reinspire-client</a>.</p>
+
+<script src="lib.js?v=81"></script>
+<script src="figs-a.js?v=81"></script>
+<script src="fig-pir.js?v=81"></script>
+<script src="fig-table.js?v=81"></script>
+<script src="fig-files.js?v=81"></script>
+<script src="figs-sync.js?v=81"></script>
+<script src="fig-merkle.js?v=81"></script>
+<script src="fig-all.js?v=81"></script>
+<script src="figs-c.js?v=81"></script>
+</body>
+</html>

@@ -188,7 +188,7 @@ footer { border-top: 1px solid var(--line); padding-block: 20px 40px; color: var
 
 <main class="wrap" id="main"></main>
 
-<footer class="wrap">Last updated 23 November 2026 · <a href="updates.html">Weekly updates and slide decks</a></footer>
+<footer class="wrap">Last updated 3 December 2026 · <a href="updates.html">Weekly updates and slide decks</a></footer>
 
 <div class="lb" id="lb" hidden></div>
 
@@ -212,12 +212,18 @@ const PASSPORT = 'midnightntwrk/passport';
 const UMBRADB = 'midnightntwrk/umbradb';
 
 const FEATURED = [
+  { id: 'midnight-pir', title: 'How Midnight PIR Works', sub: 'Blog post · UmbraDB private sync',
+    line: 'How a Midnight wallet syncs its shielded tokens and its Dust from an UmbraDB server without the server learning which coins are its own: the public files every wallet downloads, the PIR-Tables it reads with encrypted requests (ReinsPIRe), the Merkle path for a spend, and what it takes to run a server or build a client, with figures you can play.',
+    primary: ['Read the post ↗', 'midnight-pir/'],
+    media: { kind: 'img', src: 'media/midnight-pir.jpg', cap: 'Screenshot · blog post' },
+    flow: ['UmbraDB server', 'public files + PIR-Tables', 'Midnight PIR', 'encrypted reads', 'Wallet, coins private'], hl: 1,
+    links: [['Blog post', 'midnight-pir/'], repo(UMBRADB, 'UmbraDB'), repo('midnight-experiments/ipir-benchmark-nvidia', 'Benchmarks'), repo('midnight-experiments/universal-gpu-reinspire-client', 'PIR client'), ['ReinsPIRe paper', 'https://eprint.iacr.org/2026/1934']] },
   { id: 'umbradb-private-sync', title: 'UmbraDB Private & Fast Sync', sub: 'Shielded tokens and Dust · PIR',
     line: 'A phone finds and spends its shielded coins and its Dust without the server learning which are its own: every phone downloads the same file and scans it with its key, then reads its coins with encrypted requests the server answers without knowing what was asked (PIR).',
     primary: ['Open overview ↗', 'https://umbradb-private-sync.pages.dev/'],
     media: { kind: 'img', src: 'media/umbradb-private-sync.jpg', cap: 'Screenshot · overview' },
     flow: ['UmbraDB', 'same file for every phone', 'Phone scans with its key', 'encrypted reads', 'Own coins, server blind'], hl: 1,
-    links: [live('https://umbradb-private-sync.pages.dev/', 'Live · overview'),
+    links: [live('https://umbradb-private-sync.pages.dev/', 'Live · overview'), ['Blog post', 'midnight-pir/'],
       grp('Proof of concept'), pr(UMBRADB, 35, 'local scan + SimplePIR'), pr(UMBRADB, 36, 'IPIR+SP'), pr(UMBRADB, 37, 'Dust sync'), repo('midnight-experiments/ios-shielded-umbra-sync', 'iOS app')] },
   { id: 'midnight-tokens', title: 'Midnight Tokens Indexer', sub: 'MIP-0018 · served by UmbraDB',
     line: 'A live list of the tokens Midnight contracts describe with MIP-0018 metadata on Mainnet, Preview and Preprod, as an UmbraDB indexer reports them: name, symbol, kind, color, contract and the block of the last update.',
