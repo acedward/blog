@@ -66,6 +66,7 @@ video.tall{max-width:340px}
 .more{margin:12px 0 0}
 table.docs td:last-child{white-space:nowrap}
 table.infra td:nth-child(3){white-space:nowrap}
+table.apps th:last-child{white-space:nowrap}
 @media(max-width:600px){table.infra td:nth-child(3){white-space:normal}}
 @media(max-width:600px){table.docs tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}table.docs td{border:0;padding:2px 0}}
 @media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
@@ -122,7 +123,7 @@ table.infra td:nth-child(3){white-space:nowrap}
 
  <section class="f">
   <h3>Standards, as optional modules</h3>
-  <p class="big">Tokens, CFT, Passport, EVM</p>
+  <p class="big">Tokens, <a href="https://github.com/OpenZeppelin/compact-contracts/blob/v0.4.1/contracts/src/token/ConfidentialFungibleToken.compact">CFT</a>, Passport, EVM</p>
   <ul>
    <li>Token metadata (<a href="https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mips/mip-0018-on-chain-token-metadata.md">MIP-0018</a>)</li>
    <li>Contract logs (<a href="https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mips/mip-0002-public-contract-log-emission.md">MIP-0002</a>)</li>
@@ -135,7 +136,7 @@ table.infra td:nth-child(3){white-space:nowrap}
  <section class="f">
   <h3>Private state through a TEE</h3>
   <p class="big">Credentials readable only inside the TEE</p>
-  <p>Tokens held in contracts (CFT, Passport) need the holder's credential. Clients reach the TEE only through its attested proxy.</p>
+  <p>Tokens held in contracts (<a href="https://github.com/OpenZeppelin/compact-contracts/blob/v0.4.1/contracts/src/token/ConfidentialFungibleToken.compact">CFT</a>, Passport) need the holder's credential. Clients reach the TEE only through its attested proxy.</p>
  </section>
 
  <section class="f">
@@ -149,8 +150,8 @@ table.infra td:nth-child(3){white-space:nowrap}
 </div>
 
 <h2>Ecosystem Support</h2>
-<table class="stack">
- <thead><tr><th>Example</th><th>What it shows</th><th>On Preprod</th><th>Code</th></tr></thead>
+<table class="stack apps">
+ <thead><tr><th>Example</th><th>What is this?</th><th>Code</th><th>Live demo</th></tr></thead>
  <tbody id="apps"></tbody>
 </table>
 
@@ -282,15 +283,17 @@ bars('snap',[
 ]);
 
 const apps=[
- {n:'Midnight-js dApp',w:'Counter and CFT contracts, through the web wallet in an iframe',p:'9 transactions',c:'umbra-midnight-js-dapp',u:'https://github.com/midnight-experiments/umbra-midnight-js-dapp',v:['midnight-js-dapp',1280,1220,'1 min 26 s']},
- {n:'Midnight-Wallet, UmbraDB edition',w:'midnight-wallet’s SDK without the Midnight indexer; save and restore',p:'First sync 8 to 9 s, balances equal',c:'TBA',v:['midnight-wallet-umbradb',1280,1060,'21 s']},
- {n:'EVM wallet with CFT and Passport',w:'Contract-held tokens as ERC-20 balances in MetaMask',p:'CFT and Passport balances read',c:'umbradb-evm-cft-passport',u:'https://github.com/midnight-experiments/umbradb-evm-cft-passport'},
- {n:'Web wallet and dApp connector',w:'Shielded, Dust and unshielded tokens; proofs in the page; wallet for dApps',p:'Transfers and dApp calls',c:'umbra-web-client',u:'https://github.com/midnight-experiments/umbra-web-client',v:['web-wallet',822,1280,'12 s']},
- {n:'iOS native reference app',w:'Metal scan, NIGHT, proofs in the app, dApp connection',p:'4 transactions',c:'umbra-ios-client',u:'https://github.com/midnight-experiments/umbra-ios-client'},
- {n:'Android native reference app',w:'Port of the iOS app; optional external proof server',p:'Transfer, deploy, increment',c:'umbra-android-client',u:'https://github.com/midnight-experiments/umbra-android-client'}
+ {n:'Midnight-js dApp',w:'Counter and CFT contracts, through the web wallet in an iframe',c:'umbra-midnight-js-dapp',u:'https://github.com/midnight-experiments/umbra-midnight-js-dapp',v:['midnight-js-dapp',1280,1220,'1 min 26 s']},
+ {n:'Midnight-Wallet, UmbraDB edition',w:'midnight-wallet’s SDK without the Midnight indexer; save and restore',c:'TBA',v:['midnight-wallet-umbradb',1280,1060,'21 s']},
+ {n:'EVM wallet with CFT and Passport',w:'Contract-held tokens as ERC-20 balances in MetaMask',c:'umbradb-evm-cft-passport',u:'https://github.com/midnight-experiments/umbradb-evm-cft-passport'},
+ {n:'Web wallet and dApp connector',w:'Shielded, Dust and unshielded tokens; proofs in the page; wallet for dApps',c:'umbra-web-client',u:'https://github.com/midnight-experiments/umbra-web-client',v:['web-wallet',822,1280,'12 s']},
+ {n:'iOS native reference app',w:'Metal scan, NIGHT, proofs in the app, dApp connection',c:'umbra-ios-client',u:'https://github.com/midnight-experiments/umbra-ios-client'},
+ {n:'Android native reference app',w:'Port of the iOS app; optional external proof server',c:'umbra-android-client',u:'https://github.com/midnight-experiments/umbra-android-client'}
 ];
+const OZ='https://github.com/OpenZeppelin/compact-contracts/blob/v0.4.1/contracts/src/token/ConfidentialFungibleToken.compact';
+const cft=t=>esc(t).replace(/\bCFT\b/,`<a href="${OZ}">CFT</a>`);
 const vid=v=>v?`<tr class="vid"><td colspan="4"><details><summary>Video, ${esc(v[3])}</summary><video controls playsinline preload="none" width="${v[1]}" height="${v[2]}" class="${v[2]>v[1]?'tall':''}" poster="videos/${esc(v[0])}.jpg" src="videos/${esc(v[0])}.mp4"></video></details></td></tr>`:'';
-$('apps').innerHTML=apps.map(a=>`<tr class="${a.v?'hasv':''}"><td>${esc(a.n)}</td><td>${esc(a.w)}</td><td>${esc(a.p)}</td><td>${a.c?(a.u?`<a href="${esc(a.u)}">${esc(a.c)}</a>`:esc(a.c)):''}${a.t?`${a.c?' ':''}<span class="small">(${esc(a.t)})</span>`:''}</td></tr>${vid(a.v)}`).join('');
+$('apps').innerHTML=apps.map(a=>`<tr class="${a.v?'hasv':''}"><td>${cft(a.n)}</td><td>${cft(a.w)}</td><td>${a.c?(a.u?`<a href="${esc(a.u)}">${esc(a.c)}</a>`:esc(a.c)):''}</td><td>${a.d?`<a href="${esc(a.d)}">Live demo</a>`:''}</td></tr>${vid(a.v)}`).join('');
 }
 </script>
 </body>
