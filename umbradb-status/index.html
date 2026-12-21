@@ -69,6 +69,9 @@ table.infra td:nth-child(3){white-space:nowrap}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}.stack tr.hasv{border-bottom:0}.stack tr.vid td{padding-inline-start:0}.stack tr.vid td::before{content:none}.row{grid-template-columns:8.5em minmax(0,1fr) 3.6em}}
 .aud{margin:-4px 0 0;font-size:15px;color:var(--mute)}
 .aud b{color:var(--ink,#111);font-weight:600}
+.try{margin:14px 0 0}
+.try a{display:inline-block;padding:6px 14px;border:1px solid var(--ink);border-radius:6px;font-weight:600;text-decoration:none}
+.try a:hover{background:var(--ink);color:#fff}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -77,8 +80,9 @@ table.infra td:nth-child(3){white-space:nowrap}
 
 <h1>Beta UmbraDB 0.20.0</h1>
 <p class="sub"><a href="https://github.com/midnightntwrk/umbradb">midnightntwrk/umbradb</a> · release v0.20.0</p>
-<p class="lead">A modular indexer for Midnight. Modules store what they compute in PostgreSQL; wallets sync from it privately.</p>
+<p class="lead">A modular indexer for Midnight. Wallets sync privately through <a href="https://blog.zkdojo.com/midnight-pir/">Private Information Retrieval</a>, and a first sync takes seconds. A server needs under 3 GiB of memory and 20 GB of disk, and starts from a snapshot instead of a full chain sync.</p>
 <p class="aud"><b>Audience:</b> Infrastructure Operators, dApp Developers, Midnight Tool Developers, MIP and Standard Developers.</p>
+<p class="try"><a href="https://preprod-umbradb.zkdojo.com/docs">Try it out</a> <span class="small">API docs of the Preprod server with every module</span></p>
 
 <h2>Key facts</h2>
 <div class="grid">
@@ -118,8 +122,8 @@ table.infra td:nth-child(3){white-space:nowrap}
   <ul>
    <li>Token metadata (MIP-0018)</li>
    <li>Contract logs (MIP-0002)</li>
-   <li>OpenZeppelin CFT</li>
-   <li>Passport accounts (MIP-0012)</li>
+   <li><a href="https://github.com/OpenZeppelin/compact-contracts/blob/v0.4.1/contracts/src/token/ConfidentialFungibleToken.compact">OpenZeppelin CFT</a></li>
+   <li><a href="https://github.com/midnightntwrk/passport">Passport accounts</a> (<a href="https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mips/mip-0012-native-asset-custody.md">MIP-0012</a>)</li>
    <li>EVM JSON-RPC for MetaMask</li>
   </ul>
  </section>
