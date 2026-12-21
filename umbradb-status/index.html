@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beta UmbraDB 0.20.0</title>
-<meta name="claude:search" content="A one-page status of UmbraDB, a modular indexer for the Midnight blockchain. Six key facts with figures (memory and disk use, modules, private information retrieval on CPU and GPU, optional standards, private state in a trusted execution environment, database snapshots), then a table of the six example apps built on it, three with demo videos, links to the HTTP and WebSocket API documentation, and a linked page with the database schema. Plain black-on-white memo with simple bar charts and collapsible lists of module names and videos.">
+<meta name="claude:search" content="A one-page status of UmbraDB, a modular indexer for the Midnight blockchain. Six key facts with figures (memory and disk use, modules, private information retrieval on CPU and GPU, optional standards, private state in a trusted execution environment, database snapshots), then a table of the seven example apps built on it, three with demo videos, links to the HTTP and WebSocket API documentation, and a linked page with the database schema. Plain black-on-white memo with simple bar charts and collapsible lists of module names and videos.">
 <style>
 :root{color-scheme:light;--ink:#111;--mute:#5b5b5b;--line:#dedede;--bar:#111;--bar2:#9a9a9a}
 *{box-sizing:border-box;min-width:0}
@@ -66,7 +66,7 @@ video.tall{max-width:340px}
 .more{margin:12px 0 0}
 table.docs td:last-child{white-space:nowrap}
 table.infra td:nth-child(3){white-space:nowrap}
-table.apps th:last-child{white-space:nowrap}
+table.apps th:last-child,table.apps tr:not(.vid) td:last-child{white-space:nowrap}
 @media(max-width:600px){table.infra td:nth-child(3){white-space:normal}}
 @media(max-width:600px){table.docs tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}table.docs td{border:0;padding:2px 0}}
 @media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
@@ -288,10 +288,12 @@ const apps=[
  {n:'EVM wallet with CFT and Passport',w:'Contract-held tokens as ERC-20 balances in MetaMask',c:'umbradb-evm-cft-passport',u:'https://github.com/midnight-experiments/umbradb-evm-cft-passport'},
  {n:'Web wallet and dApp connector',w:'Shielded, Dust and unshielded tokens; proofs in the page; wallet for dApps',c:'umbra-web-client',u:'https://github.com/midnight-experiments/umbra-web-client',v:['web-wallet',822,1280,'12 s']},
  {n:'iOS native reference app',w:'Metal scan, NIGHT, proofs in the app, dApp connection',c:'umbra-ios-client',u:'https://github.com/midnight-experiments/umbra-ios-client'},
- {n:'Android native reference app',w:'Port of the iOS app; optional external proof server',c:'umbra-android-client',u:'https://github.com/midnight-experiments/umbra-android-client'}
+ {n:'Android native reference app',w:'Port of the iOS app; optional external proof server',c:'umbra-android-client',u:'https://github.com/midnight-experiments/umbra-android-client'},
+ {n:'Midnight Network Token Metadata',w:'MIP-0018 module and service: the tokens Midnight contracts describe',c:'mip-0018',u:'https://github.com/midnight-experiments/mip-0018',d:'https://midnight-tokens.umbradb.com'}
 ];
 const OZ='https://github.com/OpenZeppelin/compact-contracts/blob/v0.4.1/contracts/src/token/ConfidentialFungibleToken.compact';
-const cft=t=>esc(t).replace(/\bCFT\b/,`<a href="${OZ}">CFT</a>`);
+const M18='https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mips/mip-0018-on-chain-token-metadata.md';
+const cft=t=>esc(t).replace(/\bCFT\b/,`<a href="${OZ}">CFT</a>`).replace(/\bMIP-0018\b/,`<a href="${M18}">MIP-0018</a>`);
 const vid=v=>v?`<tr class="vid"><td colspan="4"><details><summary>Video, ${esc(v[3])}</summary><video controls playsinline preload="none" width="${v[1]}" height="${v[2]}" class="${v[2]>v[1]?'tall':''}" poster="videos/${esc(v[0])}.jpg" src="videos/${esc(v[0])}.mp4"></video></details></td></tr>`:'';
 $('apps').innerHTML=apps.map(a=>`<tr class="${a.v?'hasv':''}"><td>${cft(a.n)}</td><td>${cft(a.w)}</td><td>${a.c?(a.u?`<a href="${esc(a.u)}">${esc(a.c)}</a>`:esc(a.c)):''}</td><td>${a.d?`<a href="${esc(a.d)}">Live demo</a>`:''}</td></tr>${vid(a.v)}`).join('');
 }
