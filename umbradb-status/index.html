@@ -255,14 +255,14 @@ bars('snap',[
 
 const apps=[
  {n:'Midnight-js dApp',w:'Counter and CFT contracts, through the web wallet in an iframe',p:'9 transactions',c:'umbra-midnight-js-dapp',u:'https://github.com/midnight-experiments/umbra-midnight-js-dapp',v:['midnight-js-dapp',1280,1220,'1 min 26 s']},
- {n:'Midnight-Wallet, UmbraDB edition',w:'midnight-wallet’s SDK without the Midnight indexer; save and restore',p:'First sync 8 to 9 s, balances equal',v:['midnight-wallet-umbradb',1280,1060,'21 s']},
+ {n:'Midnight-Wallet, UmbraDB edition',w:'midnight-wallet’s SDK without the Midnight indexer; save and restore',p:'First sync 8 to 9 s, balances equal',c:'TBA',v:['midnight-wallet-umbradb',1280,1060,'21 s']},
  {n:'EVM wallet with CFT and Passport',w:'Contract-held tokens as ERC-20 balances in MetaMask',p:'CFT and Passport balances read',c:'umbradb-evm-cft-passport',u:'https://github.com/midnight-experiments/umbradb-evm-cft-passport'},
  {n:'Web wallet and dApp connector',w:'Shielded, Dust and unshielded tokens; proofs in the page; wallet for dApps',p:'Transfers and dApp calls',c:'umbra-web-client',u:'https://github.com/midnight-experiments/umbra-web-client',v:['web-wallet',822,1280,'12 s']},
  {n:'iOS native reference app',w:'Metal scan, NIGHT, proofs in the app, dApp connection',p:'4 transactions',c:'umbra-ios-client',u:'https://github.com/midnight-experiments/umbra-ios-client'},
  {n:'Android native reference app',w:'Port of the iOS app; optional external proof server',p:'Transfer, deploy, increment',c:'umbra-android-client',u:'https://github.com/midnight-experiments/umbra-android-client'}
 ];
 const vid=v=>v?`<tr class="vid"><td colspan="4"><details><summary>Video, ${esc(v[3])}</summary><video controls playsinline preload="none" width="${v[1]}" height="${v[2]}" class="${v[2]>v[1]?'tall':''}" poster="videos/${esc(v[0])}.jpg" src="videos/${esc(v[0])}.mp4"></video></details></td></tr>`:'';
-$('apps').innerHTML=apps.map(a=>`<tr class="${a.v?'hasv':''}"><td>${esc(a.n)}</td><td>${esc(a.w)}</td><td>${esc(a.p)}</td><td>${a.c?`<a href="${esc(a.u)}">${esc(a.c)}</a>`:''}${a.t?`${a.c?' ':''}<span class="small">(${esc(a.t)})</span>`:''}</td></tr>${vid(a.v)}`).join('');
+$('apps').innerHTML=apps.map(a=>`<tr class="${a.v?'hasv':''}"><td>${esc(a.n)}</td><td>${esc(a.w)}</td><td>${esc(a.p)}</td><td>${a.c?(a.u?`<a href="${esc(a.u)}">${esc(a.c)}</a>`:esc(a.c)):''}${a.t?`${a.c?' ':''}<span class="small">(${esc(a.t)})</span>`:''}</td></tr>${vid(a.v)}`).join('');
 }
 </script>
 </body>
