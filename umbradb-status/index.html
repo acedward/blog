@@ -123,7 +123,7 @@ table.apps th:last-child,table.apps tr:not(.vid) td:last-child{white-space:nowra
 
  <section class="f">
   <h3>Standards, as optional modules</h3>
-  <p class="big">Tokens, <a href="https://github.com/OpenZeppelin/compact-contracts/blob/v0.4.1/contracts/src/token/ConfidentialFungibleToken.compact">CFT</a>, Passport, EVM</p>
+  <p class="big">Tokens, <a href="https://github.com/OpenZeppelin/compact-contracts/blob/v0.4.1/contracts/src/token/ConfidentialFungibleToken.compact">CFT</a>, <a href="https://github.com/midnightntwrk/passport">Passport</a>, EVM</p>
   <ul>
    <li>Token metadata (<a href="https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mips/mip-0018-on-chain-token-metadata.md">MIP-0018</a>)</li>
    <li>Contract logs (<a href="https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mips/mip-0002-public-contract-log-emission.md">MIP-0002</a>)</li>
@@ -136,7 +136,7 @@ table.apps th:last-child,table.apps tr:not(.vid) td:last-child{white-space:nowra
  <section class="f">
   <h3>Private state through a TEE</h3>
   <p class="big">Credentials readable only inside the TEE</p>
-  <p>Tokens held in contracts (<a href="https://github.com/OpenZeppelin/compact-contracts/blob/v0.4.1/contracts/src/token/ConfidentialFungibleToken.compact">CFT</a>, Passport) need the holder's credential. Clients reach the TEE only through its attested proxy.</p>
+  <p>Tokens held in contracts (<a href="https://github.com/OpenZeppelin/compact-contracts/blob/v0.4.1/contracts/src/token/ConfidentialFungibleToken.compact">CFT</a>, <a href="https://github.com/midnightntwrk/passport">Passport</a>) need the holder's credential. Clients reach the TEE only through its attested proxy.</p>
  </section>
 
  <section class="f">
@@ -292,10 +292,13 @@ const apps=[
  {n:'Midnight Network Token Metadata',w:'MIP-0018 module and service: the tokens Midnight contracts describe',c:'mip-0018',u:'https://github.com/midnight-experiments/mip-0018',d:'https://midnight-tokens.umbradb.com'}
 ];
 const OZ='https://github.com/OpenZeppelin/compact-contracts/blob/v0.4.1/contracts/src/token/ConfidentialFungibleToken.compact';
+const PP='https://github.com/midnightntwrk/passport';
 const M18='https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mips/mip-0018-on-chain-token-metadata.md';
-const cft=t=>esc(t).replace(/\bCFT\b/,`<a href="${OZ}">CFT</a>`).replace(/\bMIP-0018\b/,`<a href="${M18}">MIP-0018</a>`);
+const MJS='https://github.com/midnightntwrk/midnight-js';
+const MW='https://github.com/midnightntwrk/midnight-wallet';
+const lnk=t=>esc(t).replace(/\bCFT\b/,`<a href="${OZ}">CFT</a>`).replace(/\bMIP-0018\b/,`<a href="${M18}">MIP-0018</a>`).replace(/\bPassport\b/,`<a href="${PP}">Passport</a>`).replace(/\bmidnight-js\b/i,m=>`<a href="${MJS}">${m}</a>`).replace(/\bmidnight-wallet\b/i,m=>`<a href="${MW}">${m}</a>`);
 const vid=v=>v?`<tr class="vid"><td colspan="4"><details><summary>Video, ${esc(v[3])}</summary><video controls playsinline preload="none" width="${v[1]}" height="${v[2]}" class="${v[2]>v[1]?'tall':''}" poster="videos/${esc(v[0])}.jpg" src="videos/${esc(v[0])}.mp4"></video></details></td></tr>`:'';
-$('apps').innerHTML=apps.map(a=>`<tr class="${a.v?'hasv':''}"><td>${cft(a.n)}</td><td>${cft(a.w)}</td><td>${a.c?(a.u?`<a href="${esc(a.u)}">${esc(a.c)}</a>`:esc(a.c)):''}</td><td>${a.d?`<a href="${esc(a.d)}">Live demo</a>`:''}</td></tr>${vid(a.v)}`).join('');
+$('apps').innerHTML=apps.map(a=>`<tr class="${a.v?'hasv':''}"><td>${lnk(a.n)}</td><td>${lnk(a.w)}</td><td>${a.c?(a.u?`<a href="${esc(a.u)}">${esc(a.c)}</a>`:esc(a.c)):''}</td><td>${a.d?`<a href="${esc(a.d)}">Live demo</a>`:''}</td></tr>${vid(a.v)}`).join('');
 }
 </script>
 </body>
