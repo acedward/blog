@@ -62,6 +62,8 @@ video.tall{max-width:340px}
 .small{font-size:13px;color:var(--mute)}
 .more{margin:12px 0 0}
 table.docs td:last-child{white-space:nowrap}
+table.infra td:nth-child(3){white-space:nowrap}
+@media(max-width:600px){table.infra td:nth-child(3){white-space:normal}}
 @media(max-width:600px){table.docs tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}table.docs td{border:0;padding:2px 0}}
 footer{margin-top:32px;color:var(--mute);font-size:13px}
 @media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
@@ -148,6 +150,18 @@ footer{margin-top:32px;color:var(--mute);font-size:13px}
  <tbody>
   <tr><td><a href="https://preprod-umbradb.zkdojo.com/docs">HTTP API reference</a></td><td>30 routes: chain, contracts, unshielded, shielded and Dust sync, holdings, EVM RPC, token metadata</td><td><a href="https://preprod-umbradb.zkdojo.com/openapi.json">OpenAPI JSON</a></td></tr>
   <tr><td><a href="https://preprod-umbradb.zkdojo.com/docs/events">WebSocket topics</a></td><td>5 topics: <code>shielded.generations</code>, <code>dust.generations</code>, <code>unshielded.changes</code>, <code>contracts.states</code>, <code>contracts.events</code></td><td><a href="https://preprod-umbradb.zkdojo.com/asyncapi.json">AsyncAPI JSON</a></td></tr>
+ </tbody>
+</table>
+
+<h2>Temporal Infra</h2>
+<p class="sub">Test servers anyone can sync from. Their addresses may change.</p>
+<table class="stack infra">
+ <thead><tr><th>Server</th><th>Network</th><th>Base URL</th><th>Modules</th><th>Docs</th></tr></thead>
+ <tbody>
+  <tr><td>VM</td><td>Preview</td><td><code>https://preview.umbradb.zkdojo.com</code></td><td>All but private sync</td><td><a href="https://preview.umbradb.zkdojo.com/docs">API docs</a></td></tr>
+  <tr><td>VM</td><td>Preprod</td><td><code>https://preprod.umbradb.zkdojo.com</code></td><td>All but private sync</td><td><a href="https://preprod.umbradb.zkdojo.com/docs">API docs</a></td></tr>
+  <tr><td>VM</td><td>Mainnet</td><td><code>https://mainnet.umbradb.zkdojo.com</code></td><td>All but private sync and holdings</td><td><a href="https://mainnet.umbradb.zkdojo.com/docs">API docs</a></td></tr>
+  <tr><td>Linux server</td><td>Preprod</td><td><code>https://preprod-umbradb.zkdojo.com</code></td><td>All 39, PIR on an RTX 2060</td><td><a href="https://preprod-umbradb.zkdojo.com/docs">API docs</a></td></tr>
  </tbody>
 </table>
 
