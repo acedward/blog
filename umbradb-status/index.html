@@ -19,6 +19,9 @@ h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 .4em}
 p{margin:0 0 .6em}
 .sub{color:var(--mute);margin:0 0 .8em}
 .lead{font-size:18px;max-width:60ch}
+.rev{background:var(--ink);color:#fff;padding:1px 6px;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.rev a{color:#fff}
+.rev a:focus-visible{outline-color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 40px}
 section.f{border-top:1px solid var(--ink);padding-top:14px}
 .wide{grid-column:1/-1}
@@ -80,8 +83,8 @@ table.infra td:nth-child(3){white-space:nowrap}
 
 <h1>Beta UmbraDB 0.20.0</h1>
 <p class="sub"><a href="https://github.com/midnightntwrk/umbradb">midnightntwrk/umbradb</a> · release v0.20.0</p>
-<p class="lead">A modern modular indexer for Midnight. Wallets sync privately through <a href="https://blog.zkdojo.com/midnight-pir/">Private Information Retrieval</a>, and it takes a few seconds. Its memory and disk footprint is low, and public <a href="https://snapshots.umbradb.zkdojo.com/">snapshots</a> of every network let you start your own server quickly.</p>
-<p class="aud"><b>Audience:</b> Infrastructure Operators, dApp Developers, Midnight Tool Developers, MIP and Standard Developers.</p>
+<p class="lead">A modern modular <span class="rev">Indexer for <a href="https://midnight.network/">Midnight Network</a></span>. Wallets sync privately through <a href="https://blog.zkdojo.com/midnight-pir/">Private Information Retrieval</a>, and it takes a few seconds. Its memory and disk footprint is low, and public <a href="https://snapshots.umbradb.zkdojo.com/">snapshots</a> of every network let you start your own server quickly.</p>
+<p class="aud"><b>Audience:</b> Infrastructure Operators, dApp Developers, Midnight Tool Developers, <a href="https://github.com/midnightntwrk/midnight-improvement-proposals">MIP</a> and Standard Developers.</p>
 <p class="try"><a href="https://preprod-umbradb.zkdojo.com/docs">Try it out</a> <span class="small">API docs of the Preprod server with every module</span></p>
 
 <h2>Key facts</h2>
@@ -114,14 +117,15 @@ table.infra td:nth-child(3){white-space:nowrap}
   <p class="legend"><span><i class="sw a"></i>1 value</span><span><i class="sw"></i>32 values</span></p>
   <div class="bars" id="pirfetch"></div>
   <p class="note">1M values. The Ryzen 7 7700X is the RTX 4090 host's CPU.</p>
+  <p class="more"><a href="https://github.com/midnight-experiments/ipir-benchmark-nvidia/">More benchmarks</a> <span class="small">on GitHub</span></p>
  </section>
 
  <section class="f">
   <h3>Standards, as optional modules</h3>
   <p class="big">Tokens, CFT, Passport, EVM</p>
   <ul>
-   <li>Token metadata (MIP-0018)</li>
-   <li>Contract logs (MIP-0002)</li>
+   <li>Token metadata (<a href="https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mips/mip-0018-on-chain-token-metadata.md">MIP-0018</a>)</li>
+   <li>Contract logs (<a href="https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mips/mip-0002-public-contract-log-emission.md">MIP-0002</a>)</li>
    <li><a href="https://github.com/OpenZeppelin/compact-contracts/blob/v0.4.1/contracts/src/token/ConfidentialFungibleToken.compact">OpenZeppelin CFT</a></li>
    <li><a href="https://github.com/midnightntwrk/passport">Passport accounts</a> (<a href="https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mips/mip-0012-native-asset-custody.md">MIP-0012</a>)</li>
    <li>EVM JSON-RPC for MetaMask</li>
