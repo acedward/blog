@@ -84,7 +84,7 @@ table.apps th:last-child,table.apps tr:not(.vid) td:last-child{white-space:nowra
 
 <h1>Beta UmbraDB 0.20.0</h1>
 <p class="sub"><a href="https://github.com/midnightntwrk/umbradb">midnightntwrk/umbradb</a> · release v0.20.0</p>
-<p class="lead">A modern modular <span class="rev">Indexer for <a href="https://midnight.network/">Midnight Network</a></span>. Wallets sync privately through <a href="https://blog.zkdojo.com/midnight-pir/">Private Information Retrieval</a>, and it takes a few seconds. Its memory and disk footprint is low, and public <a href="https://snapshots.umbradb.zkdojo.com/">snapshots</a> of every network let you start your own server quickly.</p>
+<p class="lead">A modern modular <span class="rev">Indexer for <a href="https://midnight.network/">Midnight Network</a></span>. Wallets sync privately through <a href="https://blog.zkdojo.com/midnight-pir/">Private Information Retrieval</a>, and it takes a few seconds. Its memory and disk footprint is low, and public <a href="https://snapshots.umbradb.com/">snapshots</a> of every network let you start your own server quickly.</p>
 <p class="aud"><b>Audience:</b> Infrastructure Operators, dApp Developers, Midnight Tool Developers, <a href="https://github.com/midnightntwrk/midnight-improvement-proposals">MIP</a> and Standard Developers.</p>
 <p class="try"><a href="https://preprod-umbradb.zkdojo.com/docs">Try it out</a> <span class="small">API docs of the Preprod server with every module</span></p>
 
@@ -142,7 +142,7 @@ table.apps th:last-child,table.apps tr:not(.vid) td:last-child{white-space:nowra
  <section class="f">
   <h3>Database snapshots</h3>
   <p class="big">Restore instead of a 3.9M-block sync</p>
-  <p>Each restore is checked against the chain. Snapshots go to Cloud Storage nightly: <a href="https://snapshots.umbradb.zkdojo.com/">snapshots.umbradb.zkdojo.com</a>.</p>
+  <p>Each restore is checked against the chain. Snapshots go to Cloud Storage nightly: <a href="https://snapshots.umbradb.com/">snapshots.umbradb.com</a>.</p>
   <p class="cap">Last night's snapshots, compressed</p>
   <div class="bars" id="snap"></div>
  </section>
@@ -169,9 +169,9 @@ table.apps th:last-child,table.apps tr:not(.vid) td:last-child{white-space:nowra
 <table class="stack infra">
  <thead><tr><th>Server</th><th>Network</th><th>Base URL</th><th>Modules</th><th>Docs</th></tr></thead>
  <tbody>
-  <tr><td>VM</td><td>Preview</td><td><code>https://preview.umbradb.zkdojo.com</code></td><td>All but private sync</td><td><a href="https://preview.umbradb.zkdojo.com/docs">API docs</a></td></tr>
-  <tr><td>VM</td><td>Preprod</td><td><code>https://preprod.umbradb.zkdojo.com</code></td><td>All but private sync</td><td><a href="https://preprod.umbradb.zkdojo.com/docs">API docs</a></td></tr>
-  <tr><td>VM</td><td>Mainnet</td><td><code>https://mainnet.umbradb.zkdojo.com</code></td><td>All but private sync and holdings</td><td><a href="https://mainnet.umbradb.zkdojo.com/docs">API docs</a></td></tr>
+  <tr><td>VM</td><td>Preview</td><td><code>https://preview.umbradb.com</code></td><td>All but private sync</td><td><a href="https://preview.umbradb.com/docs">API docs</a></td></tr>
+  <tr><td>VM</td><td>Preprod</td><td><code>https://preprod.umbradb.com</code></td><td>All but private sync</td><td><a href="https://preprod.umbradb.com/docs">API docs</a></td></tr>
+  <tr><td>VM</td><td>Mainnet</td><td><code>https://mainnet.umbradb.com</code></td><td>All but private sync and holdings</td><td><a href="https://mainnet.umbradb.com/docs">API docs</a></td></tr>
   <tr><td>Veritee TEE</td><td>Preview</td><td><code>https://preview.umbradb-tee.zkdojo.com</code></td><td>All but private sync; credentials stay in the TEE</td><td><a href="https://preview.umbradb-tee.zkdojo.com/docs">API docs</a></td></tr>
   <tr><td>Veritee TEE</td><td>Preprod</td><td><code>https://preprod.umbradb-tee.zkdojo.com</code></td><td>All but private sync; credentials stay in the TEE</td><td><a href="https://preprod.umbradb-tee.zkdojo.com/docs">API docs</a></td></tr>
   <tr><td>Linux server</td><td>Preprod</td><td><code>https://preprod-umbradb.zkdojo.com</code></td><td>All 39, PIR on an RTX 2060</td><td><a href="https://preprod-umbradb.zkdojo.com/docs">API docs</a></td></tr>
