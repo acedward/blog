@@ -188,7 +188,7 @@ footer { border-top: 1px solid var(--line); padding-block: 20px 40px; color: var
 
 <main class="wrap" id="main"></main>
 
-<footer class="wrap">Last updated 3 December 2026 · <a href="updates.html">Weekly updates and slide decks</a></footer>
+<footer class="wrap">Last updated 21 December 2026 · <a href="updates.html">Weekly updates and slide decks</a></footer>
 
 <div class="lb" id="lb" hidden></div>
 
@@ -212,6 +212,14 @@ const PASSPORT = 'midnightntwrk/passport';
 const UMBRADB = 'midnightntwrk/umbradb';
 
 const FEATURED = [
+  { id: 'umbradb-path-to-beta', title: 'Path to Beta UmbraDB 0.2', sub: 'Status · UmbraDB',
+    line: 'Where UmbraDB stands on the way to its beta: memory and disk use on Preview, Preprod and Mainnet, its 39 modules and database schema, PIR timings on CPU and GPU, the standards it implements, and the wallets and dApps built on it, with videos.',
+    primary: ['Read the post ↗', 'umbradb-status/'],
+    media: { kind: 'img', src: 'media/umbradb-status.jpg', cap: 'Screenshot · status post' },
+    flow: ['Midnight node', 'blocks', 'UmbraDB, 39 modules', 'APIs + PIR', 'Wallets + dApps'], hl: 1,
+    links: [['Status post', 'umbradb-status/'], ['Database schema', 'umbradb-status/schema.html'], repo(UMBRADB, 'UmbraDB'),
+      grp('Preprod API documentation'), ['HTTP API reference', 'https://preprod-umbradb.zkdojo.com/docs'], ['WebSocket topics', 'https://preprod-umbradb.zkdojo.com/docs/events'],
+      grp('Related'), ['How Midnight PIR works', 'midnight-pir/'], repo('midnight-experiments/ipir-benchmark-nvidia', 'PIR benchmarks')] },
   { id: 'midnight-pir', title: 'How Midnight PIR Works', sub: 'Blog post · UmbraDB private sync',
     line: 'How a Midnight wallet syncs its shielded tokens and its Dust from an UmbraDB server without the server learning which coins are its own: the public files every wallet downloads, the PIR-Tables it reads with encrypted requests (ReinsPIRe), the Merkle path for a spend, and what it takes to run a server or build a client, with figures you can play.',
     primary: ['Read the post ↗', 'midnight-pir/'],

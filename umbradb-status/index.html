@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Path to Beta UmbraDB 0.2</title>
+<meta name="claude:search" content="A one-page status of UmbraDB, a modular indexer for the Midnight blockchain. Six key facts with figures (memory and disk use, modules, private information retrieval on CPU and GPU, optional standards, private state in a trusted execution environment, database snapshots), then a table of the six example apps built on it, three with demo videos, links to the HTTP and WebSocket API documentation, and a linked page with the database schema. Plain black-on-white memo with simple bar charts and collapsible lists of module names and videos.">
+<style>
+:root{color-scheme:light;--ink:#111;--mute:#5b5b5b;--line:#dedede;--bar:#111;--bar2:#9a9a9a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:0 auto;padding:40px max(5vw,16px) 56px}
+a{color:var(--ink);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+h1{font-size:clamp(32px,4vw,44px);line-height:1.05;margin:0 0 .3em}
+h2{font-size:24px;line-height:1.2;margin:2.2em 0 .8em}
+h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 .4em}
+p{margin:0 0 .6em}
+.sub{color:var(--mute);margin:0 0 .8em}
+.lead{font-size:18px;max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 40px}
+section.f{border-top:1px solid var(--ink);padding-top:14px}
+.wide{grid-column:1/-1}
+.big{font-size:22px;line-height:1.2;font-weight:700;margin:0 0 .4em}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 40px;margin-top:10px}
+.cap{color:var(--mute);font-size:13px;margin:0 0 8px}
+.bars+.cap{margin-top:16px}
+.note{color:var(--mute);font-size:14px;margin-top:10px}
+.bars{display:grid;gap:7px}
+.row{display:grid;grid-template-columns:10.5em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px}
+.trk{height:10px;background:#f1f1f1}
+.trk i{display:block;height:100%;background:var(--bar)}
+.trk i.a{background:var(--bar2)}
+.val{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trks{display:grid;gap:3px}
+.pair .trk{height:7px}
+.trk i{min-width:2px}
+.pair .val{font-size:13px;line-height:1.3}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:-2px 0 8px}
+.sw{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;background:var(--bar)}
+.sw.a{background:var(--bar2)}
+ul{margin:0;padding-left:1.1em}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:9px 0;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";width:1em;color:var(--mute)}
+details[open] summary::before{content:"▾"}
+summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+ul.mods{list-style:none;padding:0 0 10px 1.2em;margin:0}
+ul.mods li{margin:.25em 0;line-height:1.35}
+li{margin:.15em 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;font-size:13px;font-weight:600;color:var(--mute);padding:0 12px 8px 0;border-bottom:1px solid var(--ink)}
+td{vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+td:first-child{font-weight:600}
+tr.hasv td{border-bottom:0;padding-bottom:2px}
+tr.vid td{font-weight:400;padding-top:0}
+tr.vid summary{min-height:36px;padding:4px 0;font-size:14px}
+video{display:block;width:100%;max-width:760px;height:auto;margin:4px 0 12px;border:1px solid var(--line);background:#f1f1f1}
+video.tall{max-width:340px}
+.small{font-size:13px;color:var(--mute)}
+.more{margin:12px 0 0}
+table.docs td:last-child{white-space:nowrap}
+@media(max-width:600px){table.docs tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}table.docs td{border:0;padding:2px 0}}
+footer{margin-top:32px;color:var(--mute);font-size:13px}
+@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}.stack tr.hasv{border-bottom:0}.stack tr.vid td{padding-inline-start:0}.stack tr.vid td::before{content:none}.row{grid-template-columns:8.5em minmax(0,1fr) 3.6em}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+
+<h1>Path to Beta UmbraDB 0.2</h1>
+<p class="sub">21 December 2026 · <a href="https://github.com/midnightntwrk/umbradb">midnightntwrk/umbradb</a> · release v0.10.0-rc.2</p>
+<p class="lead">A modular indexer for Midnight. Modules store what they compute in PostgreSQL; wallets sync from it privately.</p>
+
+<h2>Key facts</h2>
+<div class="grid">
+
+ <section class="f wide">
+  <h3>Low memory and disk footprint</h3>
+  <p class="big">Memory footprint &lt; 3 GiB<br>Hard drive &lt; 20 GB</p>
+  <div class="cols">
+   <div><p class="cap">Memory, GiB, mean</p><div class="bars" id="mem"></div></div>
+   <div><p class="cap">Database on disk, GB</p><div class="bars" id="disk"></div></div>
+  </div>
+  <p class="note">VM: 2 cores, 7.8 GiB, all three networks, private sync off. Linux server: Preprod with all 39 modules, <a href="https://blog.zkdojo.com/midnight-pir/" title="Private Information Retrieval">PIR</a> on an RTX 2060.</p>
+ </section>
+
+ <section class="f">
+  <h3>Modular</h3>
+  <p class="big">39 modules</p>
+  <div id="mods"></div>
+  <p class="more"><a href="schema.html">View schema</a> <span class="small">43 tables with every module enabled</span></p>
+ </section>
+
+ <section class="f">
+  <h3><a href="https://blog.zkdojo.com/midnight-pir/" title="Private Information Retrieval">PIR</a> on CPU and GPU</h3>
+  <p class="big">CUDA, Metal, wgpu or CPU</p>
+  <p>Shielded tokens and Dust are read privately. Every backend gives the same answer. A wallet's first sync: 7.5 to 9 s.</p>
+  <p class="cap">Busy updating: one block's update to the six PIR tables, as a share of the 6 s between blocks</p>
+  <div class="bars" id="pir"></div>
+  <p class="cap">Answering a wallet: time to fetch 1 value, and 32 values (one wallet call)</p>
+  <p class="legend"><span><i class="sw a"></i>1 value</span><span><i class="sw"></i>32 values</span></p>
+  <div class="bars" id="pirfetch"></div>
+  <p class="note">1M values. The Ryzen 7 7700X is the RTX 4090 host's CPU.</p>
+ </section>
+
+ <section class="f">
+  <h3>Standards, as optional modules</h3>
+  <p class="big">Tokens, CFT, Passport, EVM</p>
+  <ul>
+   <li>Token metadata (MIP-0018)</li>
+   <li>Contract logs (MIP-0002)</li>
+   <li>OpenZeppelin CFT</li>
+   <li>Passport accounts (MIP-0012)</li>
+   <li>EVM JSON-RPC for MetaMask</li>
+  </ul>
+ </section>
+
+ <section class="f">
+  <h3>Private state through a TEE</h3>
+  <p class="big">Credentials readable only inside the TEE</p>
+  <p>Tokens held in contracts (CFT, Passport) need the holder's credential. Clients reach the TEE only through its attested proxy.</p>
+ </section>
+
+ <section class="f">
+  <h3>Database snapshots</h3>
+  <p class="big">Restore instead of a 3.9M-block sync</p>
+  <p>Each restore is checked against the chain. Snapshots go to Cloud Storage nightly.</p>
+  <p class="cap">Last night's snapshots, compressed</p>
+  <div class="bars" id="snap"></div>
+ </section>
+
+</div>
+
+<h2>Ecosystem Support</h2>
+<table class="stack">
+ <thead><tr><th>Example</th><th>What it shows</th><th>On Preprod</th><th>Code</th></tr></thead>
+ <tbody id="apps"></tbody>
+</table>
+
+<h2>Documentation</h2>
+<p class="sub">From the Linux Preprod server, which runs all 39 modules, PIR included.</p>
+<table class="docs">
+ <tbody>
+  <tr><td><a href="https://preprod-umbradb.zkdojo.com/docs">HTTP API reference</a></td><td>30 routes: chain, contracts, unshielded, shielded and Dust sync, holdings, EVM RPC, token metadata</td><td><a href="https://preprod-umbradb.zkdojo.com/openapi.json">OpenAPI JSON</a></td></tr>
+  <tr><td><a href="https://preprod-umbradb.zkdojo.com/docs/events">WebSocket topics</a></td><td>5 topics: <code>shielded.generations</code>, <code>dust.generations</code>, <code>unshielded.changes</code>, <code>contracts.states</code>, <code>contracts.events</code></td><td><a href="https://preprod-umbradb.zkdojo.com/asyncapi.json">AsyncAPI JSON</a></td></tr>
+ </tbody>
+</table>
+
+<footer>Server figures read 21 Dec 2026, 13:06 to 13:10 UTC. GiB = 2<sup>30</sup> bytes, GB = 10<sup>9</sup> bytes. PIR timings are medians from the <a href="https://github.com/midnight-experiments/ipir-benchmark-nvidia/blob/main/REPORT.md">IPIR benchmark report</a>. Module names from UmbraDB's main branch.</footer>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bars=(id,rows)=>{
+ const m=Math.max(...rows.map(r=>r.v));
+ $(id).innerHTML=rows.map(r=>`<div class="row"><span>${esc(r.l)}</span><span class="trk"><i class="${r.a?'a':''}" style="width:${(r.v/m*100).toFixed(1)}%"></i></span><span class="val">${esc(r.t)}</span></div>`).join('');
+};
+const pairs=(id,rows)=>{
+ const m=Math.max(...rows.flatMap(r=>[r.a,r.b])),w=v=>(v/m*100).toFixed(1);
+ $(id).innerHTML=rows.map(r=>`<div class="row pair"><span>${esc(r.l)}</span><span class="trks"><span class="trk"><i class="a" style="width:${w(r.a)}%"></i></span><span class="trk"><i style="width:${w(r.b)}%"></i></span></span><span class="val">${r.a} ms<br>${r.b} ms</span></div>`).join('');
+};
+
+bars('mem',[
+ {l:'VM · Preview',v:0.87,t:'0.87'},
+ {l:'VM · Preprod',v:1.01,t:'1.01'},
+ {l:'VM · Mainnet',v:2.07,t:'2.07'},
+ {l:'VM · PostgreSQL',v:1.12,t:'1.12',a:1},
+ {l:'Linux · Preprod PIR',v:2.96,t:'2.96'},
+ {l:'Linux · PostgreSQL',v:2.25,t:'2.25',a:1}
+]);
+
+bars('disk',[
+ {l:'VM · Preview',v:1.87,t:'1.87'},
+ {l:'VM · Preprod',v:18.56,t:'18.56'},
+ {l:'VM · Mainnet',v:13.44,t:'13.44'},
+ {l:'Linux · Preprod PIR',v:18.58,t:'18.58'},
+ {l:'Linux · PIR files',v:0.24,t:'0.24',a:1}
+]);
+
+bars('pir',[
+ {l:'M4, CPU',v:567/60,t:'9.5%',a:1},
+ {l:'M4, Metal',v:95.6/60,t:'1.6%'},
+ {l:'RTX 4090, CUDA',v:40.6/60,t:'0.7%'},
+ {l:'Ryzen 7 7700X, CPU',v:1470/60,t:'24.5%',a:1}
+]);
+pairs('pirfetch',[
+ {l:'M4, CPU',a:1.4,b:20.5},
+ {l:'M4, Metal',a:0.8,b:7.3},
+ {l:'RTX 4090, CUDA',a:0.4,b:1.6},
+ {l:'Ryzen 7 7700X, CPU',a:10.1,b:38.3}
+]);
+
+const mods=[
+ ['Core: block pipeline and server',[
+  ['core-block-fetch','block\u2019s header, body, runtime metadata'],
+  ['core-block-commit','block row (the sync cursor), parent check, runtime versions'],
+  ['core-chain','network identity, configuration history, genesis and cursor checks against the node'],
+  ['core-config','admin route GET /config'],
+  ['core-digest','chained digest per table, checkpoint every 14,400 heights, to compare two servers'],
+  ['core-health','admin routes GET /health/live and /health/ready'],
+  ['core-status','admin route GET /status']]],
+ ['Core: chain data',[
+  ['core-chain-events','System::Events decoded with the runtime metadata, a table per event shape'],
+  ['core-block-parsed','Midnight transactions parsed once with the block\u2019s ledger version, with outcome'],
+  ['core-tx-results','transaction outcome from its chain event: success, partial, failure'],
+  ['core-tx-identifiers','transaction identifiers, which a merge keeps when the hash changes'],
+  ['core-ledger-state','ledger state applied from genesis, stored as nodes, root checked against the node'],
+  ['core-ledger-parameters','ledger parameters: fee prices, TTLs, Dust parameters'],
+  ['core-contract-states','contract state and its Zswap state, per block that touched it'],
+  ['core-contract-tx-states','contract state per transaction that touched it'],
+  ['core-contract-logs','MIP-0002 contract logs, from the ledger or the transcripts'],
+  ['core-unshielded','unshielded outputs: where created, where spent'],
+  ['core-dust-spends','Dust spends: nullifier, fee, new coin\u2019s commitment and tree position'],
+  ['core-dust-generations','Dust first coins and generation tree records']]],
+ ['Chain data',[
+  ['mod-chain','routes: transaction by hash or identifier, block, block range, head'],
+  ['mod-contracts','routes: contract state, deploy, state history, MIP-0002 events'],
+  ['mod-unshielded','route and topic: an address\u2019s unshielded outputs and changes']]],
+ ['Shielded sync (PIR)',[
+  ['mod-shielded','private shielded sync: manifest, files, PIR queries, generations topic'],
+  ['mod-shielded-outputs','PIR table: commitment prefix and shortened ciphertext per output'],
+  ['mod-shielded-commitments','file a wallet scans: 36 bytes per shielded output'],
+  ['mod-shielded-nullifiers','file of nullifier prefixes to find spends locally; PIR table of spend details'],
+  ['mod-shielded-paths','Zswap tree: group roots file, PIR table of 256-commitment groups']]],
+ ['Dust sync (PIR)',[
+  ['mod-dust','private Dust sync: manifest, files, PIR queries, generations topic'],
+  ['mod-dust-spends','Dust spend file a wallet walks to follow its coins'],
+  ['mod-dust-first-coins','first-coin map file, PIR table of first-coin records'],
+  ['mod-dust-paths','Dust commitment tree: group roots file, PIR table of groups'],
+  ['mod-dust-generation-paths','Dust generation tree: group roots file, PIR table of groups']]],
+ ['Holdings and EVM',[
+  ['confidential-holdings','holdings sessions and per-account cache between sources and frontends'],
+  ['holdings-rest-api','JSON routes: open a session with credentials, read holdings, close'],
+  ['holdings-oz-cft','OpenZeppelin CFT source: decrypted spendable, pending, escrowed amounts'],
+  ['holdings-passport','Passport source: inbox-described shielded coins, unshielded balances'],
+  ['holdings-evm-rpc','Ethereum JSON-RPC: holdings as ERC-20 balances for MetaMask']]],
+ ['Token metadata',[
+  ['token-metadata','MIP-0018 token metadata from contract logs'],
+  ['token-metadata-api','route GET /token-metadata/tokens']]]
+];
+$('mods').innerHTML=mods.map(([g,l])=>`<details><summary>${esc(g)} <span class="small">${l.length}</span></summary><ul class="mods">${l.map(([m,d])=>`<li><code>${esc(m)}</code> <span class="small">${esc(d)}</span></li>`).join('')}</ul></details>`).join('');
+
+bars('snap',[
+ {l:'Preview',v:0.39,t:'0.39 GB'},
+ {l:'Preprod',v:4.73,t:'4.73 GB'},
+ {l:'Mainnet',v:3.97,t:'3.97 GB'}
+]);
+
+const apps=[
+ {n:'Midnight-js dApp',w:'Counter and CFT contracts, through the web wallet in an iframe',p:'9 transactions',v:['midnight-js-dapp',1280,1220,'1 min 26 s']},
+ {n:'Midnight-Wallet, UmbraDB edition',w:'midnight-wallet’s SDK without the Midnight indexer; save and restore',p:'First sync 8 to 9 s, balances equal',v:['midnight-wallet-umbradb',1280,1060,'21 s']},
+ {n:'EVM wallet with CFT and Passport',w:'Contract-held tokens as ERC-20 balances in MetaMask',p:'CFT and Passport balances read',c:'acedward/umbra-evm',u:'https://github.com/acedward/umbra-evm'},
+ {n:'Web wallet and dApp connector',w:'Shielded, Dust and unshielded tokens; proofs in the page; wallet for dApps',p:'Transfers and dApp calls',c:'umbra-web-client',u:'https://github.com/midnight-experiments/umbra-web-client',v:['web-wallet',822,1280,'12 s']},
+ {n:'iOS native reference app',w:'Metal scan, NIGHT, proofs in the app, dApp connection',p:'4 transactions',c:'umbra-ios-client',u:'https://github.com/midnight-experiments/umbra-ios-client'},
+ {n:'Android native reference app',w:'Port of the iOS app; optional external proof server',p:'Transfer, deploy, increment',c:'umbra-android-client',u:'https://github.com/midnight-experiments/umbra-android-client'}
+];
+const vid=v=>v?`<tr class="vid"><td colspan="4"><details><summary>Video, ${esc(v[3])}</summary><video controls playsinline preload="none" width="${v[1]}" height="${v[2]}" class="${v[2]>v[1]?'tall':''}" poster="videos/${esc(v[0])}.jpg" src="videos/${esc(v[0])}.mp4"></video></details></td></tr>`:'';
+$('apps').innerHTML=apps.map(a=>`<tr class="${a.v?'hasv':''}"><td>${esc(a.n)}</td><td>${esc(a.w)}</td><td>${esc(a.p)}</td><td>${a.c?`<a href="${esc(a.u)}">${esc(a.c)}</a>`:''}${a.t?`${a.c?' ':''}<span class="small">(${esc(a.t)})</span>`:''}</td></tr>${vid(a.v)}`).join('');
+}
+</script>
+</body>
+</html>
