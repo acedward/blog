@@ -301,7 +301,7 @@ bars('snap',[
 const apps=[
  {n:'Midnight-js dApp',w:'Counter and CFT contracts, through the web wallet in an iframe',c:'umbra-midnight-js-dapp',u:'https://github.com/midnight-experiments/umbra-midnight-js-dapp',d:'https://preprod.midnight-js-dapp.umbradb.com',v:['midnight-js-dapp',1280,1220,'1 min 26 s']},
  {n:'Midnight-Wallet, UmbraDB edition',w:'midnight-wallet’s SDK without the Midnight indexer; save and restore',c:'umbra-midnight-wallet-poc',u:'https://github.com/midnight-experiments/umbra-midnight-wallet-poc',d:'https://preprod.midnight-wallet.umbradb.com',v:['midnight-wallet-umbradb',1280,1060,'21 s']},
- {n:'EVM wallet with CFT and Passport',w:'Contract-held tokens as ERC-20 balances in MetaMask',c:'umbradb-evm-cft-passport',u:'https://github.com/midnight-experiments/umbradb-evm-cft-passport',d:'https://evm-demo.umbradb.com'},
+ {n:'EVM wallet with CFT and Passport, in a TEE',w:'Contract-held tokens as ERC-20 balances in MetaMask',c:'umbradb-evm-cft-passport',u:'https://github.com/midnight-experiments/umbradb-evm-cft-passport',d:'https://evm-demo.umbradb.com'},
  {n:'Web wallet and dApp connector',w:'Shielded, Dust and unshielded tokens; proofs in the page; wallet for dApps',c:'umbra-web-client',u:'https://github.com/midnight-experiments/umbra-web-client',d:'https://preprod.wallet.umbradb.com',v:['web-wallet',822,1280,'12 s']},
  {n:'iOS native reference app',w:'Metal scan, NIGHT, proofs in the app, dApp connection',c:'umbra-ios-client',u:'https://github.com/midnight-experiments/umbra-ios-client'},
  {n:'Android native reference app',w:'Port of the iOS app; optional external proof server',c:'umbra-android-client',u:'https://github.com/midnight-experiments/umbra-android-client',v:['android-wallet',572,1280,'17 s']},
@@ -312,7 +312,7 @@ const PP='https://github.com/midnightntwrk/passport';
 const M18='https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mips/mip-0018-on-chain-token-metadata.md';
 const MJS='https://github.com/midnightntwrk/midnight-js';
 const MW='https://github.com/midnightntwrk/midnight-wallet';
-const lnk=t=>esc(t).replace(/\bCFT\b/,`<a href="${OZ}">CFT</a>`).replace(/\bMIP-0018\b/,`<a href="${M18}">MIP-0018</a>`).replace(/\bPassport\b/,`<a href="${PP}">Passport</a>`).replace(/\bmidnight-js\b/i,m=>`<a href="${MJS}">${m}</a>`).replace(/\bmidnight-wallet\b/i,m=>`<a href="${MW}">${m}</a>`);
+const lnk=t=>esc(t).replace(/\bCFT\b/,`<a href="${OZ}">CFT</a>`).replace(/\bMIP-0018\b/,`<a href="${M18}">MIP-0018</a>`).replace(/\bPassport\b/,`<a href="${PP}">Passport</a>`).replace(/\bTEE\b/,`<a href="https://veritee.io/">TEE</a>`).replace(/\bmidnight-js\b/i,m=>`<a href="${MJS}">${m}</a>`).replace(/\bmidnight-wallet\b/i,m=>`<a href="${MW}">${m}</a>`);
 const vid=v=>v?`<tr class="vid"><td colspan="4"><details><summary>Video, ${esc(v[3])}</summary><video controls playsinline preload="none" width="${v[1]}" height="${v[2]}" class="${v[2]>v[1]?'tall':''}" poster="videos/${esc(v[0])}.jpg" src="videos/${esc(v[0])}.mp4"></video></details></td></tr>`:'';
 $('apps').innerHTML=apps.map(a=>`<tr class="${a.v?'hasv':''}"><td>${lnk(a.n)}</td><td>${lnk(a.w)}</td><td>${a.c?(a.u?`<a href="${esc(a.u)}">${esc(a.c)}</a>`:esc(a.c)):''}</td><td>${a.d?`<a href="${esc(a.d)}">Live demo</a>`:''}</td></tr>${vid(a.v)}`).join('');
 }
