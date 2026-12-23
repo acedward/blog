@@ -167,7 +167,7 @@ table.apps th:last-child,table.apps tr:not(.vid) td:last-child{white-space:nowra
  </tbody>
 </table>
 
-<h2>Temporal Infra</h2>
+<h2 id="temporal-infra">Temporal Infra</h2>
 <p class="sub">Test servers anyone can sync from. Their addresses may change.</p>
 <table class="stack infra">
  <thead><tr><th>Server</th><th>Network</th><th>Base URL</th><th>Modules</th><th>Docs</th></tr></thead>
@@ -184,11 +184,14 @@ table.apps th:last-child,table.apps tr:not(.vid) td:last-child{white-space:nowra
 <h2>Getting Started</h2>
 <p class="sub">For new dApps and for migrating existing ones.</p>
 <ul class="start">
- <li><b>Create or migrate an app.</b> Keep <a href="https://github.com/midnightntwrk/midnight-js">midnight-js</a> and give it the <a href="https://github.com/midnight-experiments/umbra-midnight-js-dapp/blob/main/docs/provider.md">UmbraDB provider</a>, or keep <a href="https://github.com/midnightntwrk/midnight-wallet">midnight-wallet</a> and add the <a href="https://github.com/midnight-experiments/umbra-midnight-wallet-poc/blob/main/midnight-wallet/packages/umbradb-sync/README.md">umbradb-sync package</a>.</li>
+ <li><b>Create or migrate an app.</b> Keep <a href="https://github.com/midnightntwrk/midnight-js">midnight-js</a> and give it the <a href="https://github.com/midnight-experiments/umbra-midnight-js-dapp/blob/main/docs/provider.md">UmbraDB provider</a>, and/or keep <a href="https://github.com/midnightntwrk/midnight-wallet">midnight-wallet</a> and add the <a href="https://github.com/midnight-experiments/umbra-midnight-wallet-poc/blob/main/midnight-wallet/packages/umbradb-sync/README.md">umbradb-sync package</a>.</li>
  <li><b>Migrate direct indexer calls.</b> UmbraDB has no GraphQL: use the <a href="https://preprod-umbradb.zkdojo.com/docs">REST routes</a> and the <a href="https://preprod-umbradb.zkdojo.com/docs/events">WebSocket topics</a>.</li>
  <li><b>Is some data missing?</b> Add it with a module (<a href="https://github.com/midnightntwrk/umbradb/blob/main/docs/module-guide.md">module guide</a>), or <a href="https://github.com/midnightntwrk/umbradb/issues">open an issue</a>.</li>
- <li><b>Do you want UmbraDB to support your standard?</b> The same: write a <a href="https://github.com/midnightntwrk/umbradb/blob/main/docs/module-guide.md">module</a>, or <a href="https://github.com/midnightntwrk/umbradb/issues">open an issue</a>.</li>
+ <li><b>Do you want UmbraDB to support your standard?</b> See how to write a <a href="https://github.com/midnightntwrk/umbradb/blob/main/docs/module-guide.md">module</a> and open a PR.</li>
  <li><b>Launch an instance.</b> Run it on <a href="https://github.com/midnightntwrk/umbradb#quick-start-cli">Node.js</a>, with <a href="https://github.com/midnightntwrk/umbradb/blob/main/deploy/docker/README.md">Docker</a>, or in a TEE with the ready-made <a href="https://github.com/midnightntwrk/umbradb/blob/main/deploy/veritee/README.md">Veritee image</a>.</li>
+ <li><b>Start from a snapshot.</b> A new instance can restore a <a href="https://snapshots.umbradb.com/">public snapshot</a> instead of syncing from genesis.</li>
+ <li><b>Try it without hosting anything.</b> Point your app at one of the public servers in <a href="#temporal-infra">Temporal Infra</a>.</li>
+ <li><b>Building a wallet?</b> See the <a href="https://github.com/midnightntwrk/umbradb/blob/main/docs/private-sync/README.md">private sync docs</a>, plus the <a href="https://github.com/midnight-experiments/umbra-web-client">web</a>, <a href="https://github.com/midnight-experiments/umbra-ios-client">iOS</a> and <a href="https://github.com/midnight-experiments/umbra-android-client">Android</a> reference apps.</li>
 </ul>
 
 <h2>Feedback, ideas, bugs?</h2>
