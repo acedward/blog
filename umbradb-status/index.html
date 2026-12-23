@@ -69,11 +69,11 @@ video.tall{max-width:340px}
 .more{margin:12px 0 0}
 table.docs td:last-child{white-space:nowrap}
 table.infra td:nth-child(3){white-space:nowrap}
-table.apps th:last-child,table.apps tr:not(.vid) td:last-child{white-space:nowrap}
+table.apps th:last-child,table.apps tbody tr:not(.vid) td:last-child{white-space:nowrap}
 @media(max-width:600px){table.infra td:nth-child(3){white-space:normal}}
 @media(max-width:600px){table.docs tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}table.docs td{border:0;padding:2px 0}}
 @media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}.stack tr.hasv{border-bottom:0}.stack tr.vid td{padding-inline-start:0}.stack tr.vid td::before{content:none}.row{grid-template-columns:8.5em minmax(0,1fr) 3.6em}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}.stack tr.hasv{border-bottom:0}.stack tr.vid td,.stack tfoot td{padding-inline-start:0}.stack tr.vid td::before,.stack tfoot td::before{content:none}.row{grid-template-columns:8.5em minmax(0,1fr) 3.6em}}
 .aud{margin:-4px 0 0;font-size:15px;color:var(--mute)}
 .aud b{color:var(--ink,#111);font-weight:600}
 .try{margin:14px 0 0}
@@ -156,6 +156,7 @@ table.apps th:last-child,table.apps tr:not(.vid) td:last-child{white-space:nowra
 <table class="stack apps">
  <thead><tr><th>Example</th><th>What is this?</th><th>Code</th><th>Live demo</th></tr></thead>
  <tbody id="apps"></tbody>
+ <tfoot><tr><td>Missing a feature?</td><td colspan="3">See the <a href="https://github.com/midnightntwrk/umbradb/blob/main/docs/module-guide.md">module guide</a>, or <a href="https://github.com/midnightntwrk/umbradb/issues">open an issue</a>.</td></tr></tfoot>
 </table>
 
 <h2>Documentation</h2>
