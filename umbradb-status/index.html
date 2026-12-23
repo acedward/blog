@@ -100,7 +100,7 @@ table.apps th:last-child,table.apps tr:not(.vid) td:last-child{white-space:nowra
    <div><p class="cap">Memory, GiB, mean</p><div class="bars" id="mem"></div></div>
    <div><p class="cap">Database on disk, GB</p><div class="bars" id="disk"></div></div>
   </div>
-  <p class="note">VM: 2 cores, 7.8 GiB, all three networks, private sync off. Linux server: Preprod with all 39 modules, <a href="https://blog.zkdojo.com/midnight-pir/" title="Private Information Retrieval">PIR</a> on an RTX 2060.</p>
+  <p class="note">VM: 4 cores, 15.6 GiB, all three networks, shown without private sync; Preprod is an estimate. Linux server: Preprod with all 39 modules, <a href="https://blog.zkdojo.com/midnight-pir/" title="Private Information Retrieval">PIR</a> on an RTX 2060.</p>
  </section>
 
  <section class="f">
@@ -199,10 +199,10 @@ const pairs=(id,rows)=>{
 };
 
 bars('mem',[
- {l:'VM · Preview',v:0.87,t:'0.87'},
- {l:'VM · Preprod',v:1.01,t:'1.01'},
- {l:'VM · Mainnet',v:2.07,t:'2.07'},
- {l:'VM · PostgreSQL',v:1.12,t:'1.12',a:1},
+ {l:'VM · Preview',v:0.58,t:'0.58'},
+ {l:'VM · Preprod',v:0.8,t:'≈ 0.8'},
+ {l:'VM · Mainnet',v:0.98,t:'0.98'},
+ {l:'VM · PostgreSQL',v:1.15,t:'1.15',a:1},
  {l:'Linux · Preprod PIR',v:2.96,t:'2.96'},
  {l:'Linux · PostgreSQL',v:2.25,t:'2.25',a:1}
 ]);
