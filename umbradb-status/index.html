@@ -95,7 +95,7 @@ table.apps th:last-child,table.apps tr:not(.vid) td:last-child{white-space:nowra
 
  <section class="f wide">
   <h3>Low memory and disk footprint</h3>
-  <p class="big">Memory footprint &lt; 3 GiB<br>Hard drive &lt; 20 GB</p>
+  <p class="big">Memory footprint ≤&nbsp;1&nbsp;GiB<br>≤&nbsp;3&nbsp;GiB with PIR enabled<br>Hard drive &lt; 20 GB</p>
   <div class="cols">
    <div><p class="cap">Memory, GiB, mean</p><div class="bars" id="mem"></div></div>
    <div><p class="cap">Database on disk, GB</p><div class="bars" id="disk"></div></div>
@@ -200,7 +200,7 @@ const pairs=(id,rows)=>{
 
 bars('mem',[
  {l:'VM · Preview',v:0.58,t:'0.58'},
- {l:'VM · Preprod',v:0.8,t:'≈ 0.8'},
+ {l:'VM · Preprod',v:0.8,t:'0.8'},
  {l:'VM · Preprod PIR',v:3.08,t:'3.08'},
  {l:'VM · Mainnet',v:0.98,t:'0.98'},
  {l:'VM · PostgreSQL',v:1.15,t:'1.15',a:1},
