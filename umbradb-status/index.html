@@ -30,7 +30,7 @@ section.f{border-top:1px solid var(--ink);padding-top:14px}
 .big{font-size:22px;line-height:1.2;font-weight:700;margin:0 0 .4em}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 40px;margin-top:10px}
 .cap{color:var(--mute);font-size:13px;margin:0 0 8px}
-.bars+.cap{margin-top:16px}
+.bars+.cap,ul+.cap{margin-top:16px}
 .note{color:var(--mute);font-size:14px;margin-top:10px}
 .bars{display:grid;gap:7px}
 .row{display:grid;grid-template-columns:10.5em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px}
@@ -148,6 +148,25 @@ table.apps th:last-child,table.apps tbody tr:not(.vid) td:last-child{white-space
   <p>Each restore is checked against the chain. Snapshots go to Cloud Storage nightly: <a href="https://snapshots.umbradb.com/">snapshots.umbradb.com</a>.</p>
   <p class="cap">Last night's snapshots, compressed</p>
   <div class="bars" id="snap"></div>
+ </section>
+
+ <section class="f">
+  <h3>Load on one server</h3>
+  <p class="big">Most endpoints &gt; 800 requests a second</p>
+  <p>On a quiet server, a typical answer takes 2 to 6 ms. At full load, 99% still arrive within 0.2 s.</p>
+  <ul>
+   <li>All traffic mixed: &gt; 1,000 a second</li>
+   <li>Contract states: &gt; 300 a second, 99% within 0.5 s</li>
+   <li>Full private sync calls, the heaviest: 40 to 89 a second</li>
+   <li>WebSocket: tested with 2,000 listeners, none lost</li>
+  </ul>
+  <p class="cap">What to plan for</p>
+  <ul>
+   <li><b>Scaling.</b> Add servers rather than CPU cores: throughput does not grow linearly with more CPU. Each server keeps its own database.</li>
+   <li><b>Bandwidth.</b> The network link fills first: going out with contract states, coming in with full private sync calls.</li>
+  </ul>
+  <p class="note">UmbraDB 0.20.0 beta on Preprod, over a 1 Gbps local network. Ryzen 7 2700X, RTX 2060.</p>
+  <p class="more"><a href="https://github.com/midnight-experiments/umbradb-benchmarks">Full benchmark</a> <span class="small">on GitHub</span></p>
  </section>
 
 </div>
