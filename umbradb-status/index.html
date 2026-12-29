@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Beta UmbraDB 0.20.0</title>
+<title>Beta UmbraDB 0.20.1</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23d9d9d9'/%3E%3Ccircle cx='16' cy='16' r='13.5' fill='%23adadad'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%237a7a7a'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='%23474747'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23000'/%3E%3C/svg%3E">
 <meta name="claude:search" content="A one-page status of UmbraDB, a modular indexer for the Midnight blockchain. Six key facts with figures (memory and disk use, modules, private information retrieval on CPU and GPU, optional standards, private state in a trusted execution environment, database snapshots), then a table of the seven example apps built on it, four with demo videos, links to the HTTP and WebSocket API documentation, and a linked page with the database schema. Plain black-on-white memo with simple bar charts and collapsible lists of module names and videos.">
 <style>
@@ -85,8 +85,8 @@ table.apps th:last-child,table.apps tbody tr:not(.vid) td:last-child{white-space
 <body>
 <main>
 
-<h1>Beta UmbraDB 0.20.0</h1>
-<p class="sub"><a href="https://github.com/midnightntwrk/umbradb">midnightntwrk/umbradb</a> · release v0.20.0</p>
+<h1>Beta UmbraDB 0.20.1</h1>
+<p class="sub"><a href="https://github.com/midnightntwrk/umbradb">midnightntwrk/umbradb</a> · <a href="https://github.com/midnightntwrk/umbradb/releases/tag/v0.20.1">release v0.20.1</a></p>
 <p class="lead">A modern modular <span class="rev">Indexer for <a href="https://midnight.network/">Midnight Network</a></span>. Wallets sync privately through <a href="https://blog.zkdojo.com/midnight-pir/">Private Information Retrieval</a>, and it takes a few seconds. Its memory and disk footprint is low, instances are deterministic, and available public <a href="https://snapshots.umbradb.com/">snapshots</a> of every network let you spin up a server quickly.</p>
 <p class="aud"><b>Audience:</b> Infrastructure Operators, dApp Developers, Midnight Tool Developers, <a href="https://github.com/midnightntwrk/midnight-improvement-proposals">MIP</a> and Standard Developers.</p>
 <p class="try"><a href="https://preprod.midnight-js-dapp.umbradb.com">Try it out</a> <span class="small">Midnight-js dApp on Preprod</span></p>
@@ -203,7 +203,7 @@ table.apps th:last-child,table.apps tbody tr:not(.vid) td:last-child{white-space
 
 <h2>Getting Started</h2>
 <ul class="start">
- <li><b>Create or migrate an app.</b> Keep <a href="https://github.com/midnightntwrk/midnight-js">midnight-js</a> and give it the <a href="https://github.com/midnight-experiments/umbra-midnight-js-dapp/blob/main/docs/provider.md">UmbraDB provider</a>, and/or keep <a href="https://github.com/midnightntwrk/midnight-wallet">midnight-wallet</a> and add the <a href="https://github.com/midnight-experiments/umbra-midnight-wallet-poc/blob/main/midnight-wallet/packages/umbradb-sync/README.md">umbradb-sync package</a>.</li>
+ <li><b>Create or migrate an app.</b> Install <a href="https://github.com/midnight-experiments/midnight-js">midnight-js for UmbraDB</a> and give it the <a href="https://github.com/midnight-experiments/umbra-midnight-js-dapp/blob/main/docs/provider.md">UmbraDB provider</a>, and/or keep <a href="https://github.com/midnightntwrk/midnight-wallet">midnight-wallet</a> and add the <a href="https://github.com/midnight-experiments/midnight-wallet/blob/main/packages/umbradb-sync/README.md">umbradb-sync package</a>.</li>
  <li><b>Migrate direct indexer calls.</b> UmbraDB has no GraphQL: use the <a href="https://preprod-umbradb.zkdojo.com/docs">REST routes</a> and the <a href="https://preprod-umbradb.zkdojo.com/docs/events">WebSocket topics</a>.</li>
  <li><b>Is some data missing?</b> Add it with a module (<a href="https://github.com/midnightntwrk/umbradb/blob/main/docs/module-guide.md">module guide</a>), or <a href="https://github.com/midnightntwrk/umbradb/issues">open an issue</a>.</li>
  <li><b>Do you want UmbraDB to support your standard?</b> See how to write a <a href="https://github.com/midnightntwrk/umbradb/blob/main/docs/module-guide.md">module</a> and open a PR.</li>
@@ -318,6 +318,8 @@ bars('snap',[
 ]);
 
 const apps=[
+ {n:'midnight-js for UmbraDB',pkg:1,w:'Package: midnight-js, changed to work with UmbraDB; used by the dApp, wallet SDK and EVM examples',c:'midnight-js',u:'https://github.com/midnight-experiments/midnight-js'},
+ {n:'midnight-wallet for UmbraDB',pkg:1,w:'Package: midnight-wallet plus sync from UmbraDB; used by the wallet SDK and EVM examples',c:'midnight-wallet',u:'https://github.com/midnight-experiments/midnight-wallet'},
  {n:'Midnight-js dApp',w:'Counter and CFT contracts, through the web wallet in an iframe',c:'umbra-midnight-js-dapp',u:'https://github.com/midnight-experiments/umbra-midnight-js-dapp',d:'https://preprod.midnight-js-dapp.umbradb.com',v:['midnight-js-dapp',1280,1220,'1 min 26 s']},
  {n:'Midnight-Wallet, UmbraDB edition',w:'midnight-wallet’s SDK without the Midnight indexer; save and restore',c:'umbra-midnight-wallet-poc',u:'https://github.com/midnight-experiments/umbra-midnight-wallet-poc',d:'https://preprod.midnight-wallet.umbradb.com',v:['midnight-wallet-umbradb',1280,1060,'21 s']},
  {n:'EVM wallet with CFT and Passport, in a TEE',w:'Contract-held tokens as ERC-20 balances in MetaMask',c:'umbradb-evm-cft-passport',u:'https://github.com/midnight-experiments/umbradb-evm-cft-passport',d:'https://evm-demo.umbradb.com'},
@@ -333,7 +335,7 @@ const MJS='https://github.com/midnightntwrk/midnight-js';
 const MW='https://github.com/midnightntwrk/midnight-wallet';
 const lnk=t=>esc(t).replace(/\bCFT\b/,`<a href="${OZ}">CFT</a>`).replace(/\bMIP-0018\b/,`<a href="${M18}">MIP-0018</a>`).replace(/\bPassport\b/,`<a href="${PP}">Passport</a>`).replace(/\bTEE\b/,`<a href="https://veritee.io/">TEE</a>`).replace(/\bmidnight-js\b/i,m=>`<a href="${MJS}">${m}</a>`).replace(/\bmidnight-wallet\b/i,m=>`<a href="${MW}">${m}</a>`);
 const vid=v=>v?`<tr class="vid"><td colspan="4"><details><summary>Video, ${esc(v[3])}</summary><video controls playsinline preload="none" width="${v[1]}" height="${v[2]}" class="${v[2]>v[1]?'tall':''}" poster="videos/${esc(v[0])}.jpg" src="videos/${esc(v[0])}.mp4"></video></details></td></tr>`:'';
-$('apps').innerHTML=apps.map(a=>`<tr class="${a.v?'hasv':''}"><td>${lnk(a.n)}</td><td>${lnk(a.w)}</td><td>${a.c?(a.u?`<a href="${esc(a.u)}">${esc(a.c)}</a>`:esc(a.c)):''}</td><td>${a.d?`<a href="${esc(a.d)}">Live demo</a>`:''}</td></tr>${vid(a.v)}`).join('');
+$('apps').innerHTML=apps.map(a=>`<tr class="${a.v?'hasv':''}"><td>${a.pkg?esc(a.n):lnk(a.n)}</td><td>${lnk(a.w)}</td><td>${a.c?(a.u?`<a href="${esc(a.u)}">${esc(a.c)}</a>`:esc(a.c)):''}</td><td>${a.d?`<a href="${esc(a.d)}">Live demo</a>`:''}</td></tr>${vid(a.v)}`).join('');
 }
 </script>
 </body>
